@@ -9348,5 +9348,77 @@ const LanUI=(()=>{
 })();
 
 </script>
-</body>
+<!--wj-cache--><script>(()=>{
+  'use strict';
+  if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
+  const base=new URL('../',location.href),version='a7cd3331548d2b510f80';
+  const sw=navigator.serviceWorker;
+  let touched=false,hiddenAt=0,pending=false,lastCheck=0;
+  let waiting;
+  const touch=()=>{touched=true};
+  for(const type of ['pointerdown','keydown','input','wheel','touchstart']){
+    addEventListener(type,touch,{capture:true,passive:true,once:true});
+  }
+  function canRefresh(){
+    if(document.hidden||location.hash||document.querySelector('dialog[open]'))return false;
+    const screen=document.querySelector('#app[data-screen]')?.dataset.screen;
+    const mode=document.body.dataset.mode;
+    return (!screen||screen==='home')&&(!mode||mode==='home');
+  }
+  function notify(){
+    if(pending)return;
+    if(!canRefresh()){
+      if(!waiting){
+        waiting=new MutationObserver(notify);
+        waiting.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-mode','data-screen','open']});
+        addEventListener('hashchange',notify);
+        document.addEventListener('visibilitychange',notify);
+      }
+      return;
+    }
+    waiting?.disconnect();
+    removeEventListener('hashchange',notify);
+    document.removeEventListener('visibilitychange',notify);
+    pending=true;
+    if(!touched&&!waiting&&performance.now()<15000&&scrollY<8){
+      location.reload();
+      return;
+    }
+    const button=document.createElement('button');
+    const labels={zh:'新版已就绪，点击更新','zh-Hant':'新版已就緒，點擊更新',en:'Update ready · Refresh',de:'Update bereit · Neu laden',fr:'Mise à jour prête · Actualiser',es:'Actualización lista · Recargar',pt:'Atualização pronta · Recarregar',ko:'새 버전 · 새로고침',ja:'新版を読み込む'};
+    const lang=document.documentElement.lang;
+    button.textContent=labels[lang]||(lang.startsWith('zh')?labels.zh:labels.en);
+    if(document.querySelector('#app'))button.textContent+=' / '+(lang.startsWith('zh')?'Refresh':'点击更新');
+    button.type='button';
+    button.id='arcadeRefresh';
+    button.style.cssText='position:fixed;inset:auto auto max(12px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:max-content;max-width:93vw;z-index:5000;min-height:42px;padding:10px 16px;border-radius:16px;border:2px solid #192036;background:#c1fb88;color:#141928;font:700 14px/1.3 system-ui;box-shadow:0 3px 0 #192036;cursor:pointer';
+    button.onclick=()=>{if(canRefresh())location.reload()};
+    document.body.append(button);
+    const remove=()=>{button.remove();observer.disconnect()};
+    const observer=new MutationObserver(()=>{if(!canRefresh())remove()});
+    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-mode','data-screen','open']});
+    addEventListener('hashchange',remove,{once:true});
+  }
+  sw.addEventListener('message',event=>{
+    if(event.source?.scriptURL!==new URL('sw.js',base).href)return;
+    if(event.data?.type==='wj:updated'&&event.data.from===version)notify();
+  });
+  async function check(force=false){
+    const now=Date.now();
+    if(!force&&now-lastCheck<3000)return;
+    lastCheck=now;
+    try{
+      await sw.register(new URL('sw.js',base),{scope:base.href,updateViaCache:'none'});
+      const registration=await sw.ready;
+      if(registration.scope===base.href)registration.active?.postMessage({type:'wj:open',version});
+    }catch{/* Storage disabled or offline on the first visit. The page remains usable. */}
+  }
+  check();
+  addEventListener('online',()=>check(true));
+  addEventListener('pageshow',e=>{if(e.persisted)check(true)});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)hiddenAt=Date.now();
+    else if(Date.now()-hiddenAt>30000)check();
+  });
+})();</script><!--end-wj-cache--></body>
 </html>
