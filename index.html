@@ -179,6 +179,22 @@ select{border-radius:10px;background-color:#1b2230;border-color:#455063}
 html:lang(ja) .arcade-name h1{font-size:clamp(22px,2.6vw,34px);line-break:strict}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 26px}
 .arcade-name h1{overflow-wrap:anywhere}
+.cv-link{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;margin-inline-start:12px;color:#f8f9fd;font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.cv-arrow,.cv-link:hover,.cv-link:focus-visible{color:var(--lime)}
+.cv-link:hover{text-decoration:none}
+@media(max-width:1120px){
+ .cv-link{gap:6px;margin-inline-start:2px;font-size:16px}
+ .cv-mark{width:34px;height:34px}
+}
+@media(min-width:801px) and (max-width:1120px),(max-width:560px){
+ .cv-owner{display:none}
+}
+@media(max-width:560px){
+ .cv-link{margin-inline-start:auto;gap:5px;font-size:15px}
+ .cv-mark{width:30px;height:30px}
+ .cv-arrow{width:16px;height:16px}
+}
+@media(max-width:360px){.cv-arrow{display:none}}
 .arcade-feedback{font-size:14px;font-weight:500;color:#f3f5f6;line-height:1.45}
 .contact-line,.contact-line a{display:flex;align-items:center}
 .contact-line{gap:10px;color:var(--soft);margin-top:3px}
@@ -216,7 +232,12 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 </style>
 <noscript data-nojs-posters><style>.party-art{content:url("./posters/meet-play.webp")}.solo-grid article:nth-child(1) .poster img{content:url("./previews/pinyin-hero-lan.webp")}.solo-grid article:nth-child(2) .poster img{content:url("./previews/in-plain-sight-play.webp")}.solo-grid article:nth-child(3) .poster img{content:url("./previews/last-line-play.webp")}.solo-grid article:nth-child(4) .poster img{content:url("./previews/mistwatch-play.webp")}.solo-grid article:nth-child(5) .poster img{content:url("./previews/fogbound-play.webp")}.solo-grid article:nth-child(6) .poster img{content:url("./previews/last-lift-play.webp")}.solo-grid article:nth-child(7) .poster img{content:url("./previews/echo-loop-play.webp")}</style></noscript>
 
-<header><div class="arcade-name"><h1>Online Arcade</h1></div><div class="arcade-feedback">
+<header><div class="arcade-name"><h1>Online Arcade</h1>
+<a class="cv-link" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/" aria-label="Wenjie Lu · CV">
+  <svg class="cv-mark" viewBox="0 0 112 112" width="40" height="40" fill="#d39a68" aria-hidden="true"><path d="M12 17H29V55L24 60V22H17V76L56 37L95 76V22H88V60L83 55V17H100V88L56 44L12 88Z M22 95V84L26 80L28 82L56 54L84 82L86 80L90 84V95L56 61Z"/></svg>
+  <span><span class="cv-owner">Wenjie Lu · </span>CV</span>
+  <svg class="cv-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+</a></div><div class="arcade-feedback">
   <span id="feedback-prompt">Ideas or suggestions? Let me know!</span>
   <div class="contact-line"><span>Wenjie</span><a href="mailto:luwenjie.nz@gmail.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>luwenjie.nz@gmail.com</a></div>
 </div><label class="switch"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="pageLang" aria-label="网页语言 / Language"></select></label></header>
@@ -249,7 +270,7 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('./',location.href),version='f5c118cfded11c561584';
+  const base=new URL('./',location.href),version='2a0337f66a119b8a071e';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
