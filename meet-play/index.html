@@ -5041,7 +5041,7 @@ const root=inArcade?location.href.split(/[?#]/)[0]:location.href.split('#')[0],i
 const sourceOptions=new URLSearchParams(location.search);
 function arcadeBack(){
  if(!inArcade)return '';
- const names={zh:'文杰的游戏厅','zh-Hant':'文傑的遊戲廳',en:'Wenjie’s Arcade',es:'La sala de juegos de Wenjie',fr:'La salle de jeux de Wenjie',de:'Wenjies Spielhalle',ja:'ウェンジエのゲームセンター',pt:'Fliperama do Wenjie',ko:'원제의 오락실'};
+ const names={zh:'线上游戏厅','zh-Hant':'線上遊戲廳',en:'Online Arcade',es:'Sala de juegos en línea',fr:'Salle de jeux en ligne',de:'Online-Spielhalle',ja:'オンラインゲームセンター',pt:'Fliperama online',ko:'온라인 오락실'};
  const lang=Locale.code==='zh-Hans'?'zh':Locale.code;
  const from=sourceOptions.get('lang'),game=sourceOptions.get('game');
  const back=new URL('../index.html',root);
@@ -5480,7 +5480,7 @@ else {
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('../',location.href),version='7a15d1debe9217daf565';
+  const base=new URL('../',location.href),version='648c7e8f380cbc733455';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
