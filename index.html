@@ -181,7 +181,7 @@ select{border-radius:10px;background-color:#1b2230;border-color:#455063}
     <img class="party-art" width="1000" height="400" src="data:image/webp;base64,UklGRjoCAABXRUJQVlA4IC4CAAAQCwCdASo4ABYAPu1kqk+ppSOiLBqrMTAdiWwAnTKEgbSJ6k1/wyPuPzuOmebzD/m5pMaWXEau1uH3pE4Kdr2bqlGg1wpg7+6vsCdg64i5O14p2W07KbjeUHy59dvwDPcAAP78qItCTT/WrI4MN31yiAYMAwMBfbCn9kHfBbKeCitSZDzbMoKKXglTDs2qwJOAOHSd02O66RK3HWYJiXBAeD2eeuGGmpAETpqNRtvuITD7cwPtW+ehLF8UPhd2TtbJFMs+lpDV4184wkwcnJxq+TWs6A+BYdFEcJlLJwnv/h3kL/kkX2ZspeicXZiGf0eXxdqki/4Re346N6/E4hU0jULrhkZa1N2iQcYwoytw1/o/ub9VArmy03FEKyqaHS4FJgvFgna7hi/9K1zFlOIur5jhDIlWgcVrrEOu50DymlQ5h3vRFgDJiy+CfZczqlS+3rjudYoKudWDA0HvPGrGg3MCtQTAk5ZFJOrITaWWvIPKvRuTzjSu7I6aecd6zZ9C//qwZ5E1c8n4MknfvAw1DrUxI2jTzgCwgjnn9e4cLBYtFN4QPMfeAL/DqdAqjOlDFH0HjirxcY5xyCYvfcMC1JDm3QcbMFdggi2RXNzO3CWqE83QV/4kjU3PCm5eWhzMftdyJR84wkDEFxmT5yNTJGH1Kuq0MlQ3FiAIguOwH7H0p5jrSiy7g/F+rRIh0p8qhFvOPNZVzjlHMX2irwvGBCtLrIsxnQnmHkbAAAA=" decoding="async" fetchpriority="high" alt="">
     <div class="party-copy">
       <div class="party-meta"><span><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><path d="M1.8 20v-1a6.2 6.2 0 0 1 12.4 0v1M15 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 5 6"/></svg><span id="multi-label">联机游戏</span></span><span class="capacity">2–10 人</span></div>
-      <h2 class="party-title" lang="en">Meet <span>&amp;</span> Play</h2>
+      <h2 class="party-title" lang="en">Bump<span>Bo</span></h2>
       <p class="party-intro">选好游戏，朋友扫码进房，人齐就开玩。</p>
       <span class="party-cta"><span id="partyAction">进入派对</span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
     </div>
@@ -204,7 +204,7 @@ select{border-radius:10px;background-color:#1b2230;border-color:#455063}
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('./',location.href),version='9eb9f3f318b8f7edf873';
+  const base=new URL('./',location.href),version='4b2bbf7c86e61f08954e';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
@@ -340,6 +340,9 @@ const arcadeLabels={
  ]
 };
 function showZones(lang){
+ const brand=document.querySelector('.party-title');
+ brand.lang=lang.startsWith('zh')?lang:'en';
+ brand.innerHTML=lang==='zh'?'碰头<span>派对</span>':lang==='zh-Hant'?'碰頭<span>派對</span>':'Bump<span>Bo</span>';
  const [group,size,intro,enter,solo]=arcadeLabels[lang];
  for(const [selector,text] of [['#multi-label',group],['.capacity',size],['.party-intro',intro],['#partyAction',enter],['#single-label',solo]])document.querySelector(selector).textContent=text;
  const dest=new URL('./meet-play/index.html',location.href);
