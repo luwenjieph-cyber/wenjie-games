@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#091829">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>拼音勇者 · BumpBo</title>
+<title>Pinyin Hero · BumpBo</title>
 
 <style>:root{color-scheme:dark;--mint:#73f4d2;--gold:#ffda86;--ink:#0a1626;--text:#edf7ff;--soft:#a8c0d7;--line:#314963;--mono:ui-monospace,Consolas,monospace;font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--text);background:#071323}
 *{box-sizing:border-box}
@@ -301,12 +301,480 @@ body{background:radial-gradient(#ffedac1a 1px,transparent 1.6px) 0 0/23px 23px,r
  #app[data-screen="play"] #battleLine{padding:4px}
  #app[data-screen="play"] .keys button{min-height:32px}
 }
-</style></head>
+/* Keep the interface language independent of the words used for practice. */
+#hero-name{font-weight:inherit;white-space:nowrap}
+#app #uiLang{margin:0 0 0 auto;width:auto;max-width:116px;padding:8px 10px;font-size:14px;min-height:38px}
+#app:not([data-screen="home"]) #uiLang{display:none}
+#app .field strong,#app .filters strong{font-weight:inherit}
+#app .seat{min-width:0}
+#app .seat .ready{flex:none}
+#app #setup button,#app #lobby button{overflow-wrap:anywhere}
+html:not(:lang(zh)) #app #home .headline{background:linear-gradient(transparent 18%,#100e2a24 35%,#100e2ad4 76%,#15102afb 100%)}
+@media(max-width:700px){
+ #app[data-screen="home"] #connection{display:none}
+ #app #uiLang{max-width:104px;font-size:14px;padding:7px}
+ #app header #sound,#app header #leave{padding:7px 9px;white-space:nowrap}
+ html:not(:lang(zh)) #home .headline h1{font-size:21px;letter-spacing:0}
+ html:not(:lang(zh)) #home .headline small{display:none}
+ html:not(:lang(zh)) #home .showcase{min-height:max(220px,28dvh)}
+ #app .keys button.edit{font-size:12px}
+ #app .resultRow{font-size:12px}
+ #app .seat{gap:6px}
+ #app .seat strong,#app .seat .ready{font-size:13px}
+ #app .team>div{flex-wrap:wrap;gap:2px 5px}
+ #app[data-screen="play"] .brand .badgeHero{display:none}
+}
+@media(max-width:450px){
+ #app #connection{display:none}
+ #app #sound{margin-left:auto}
+ #app[data-screen="home"] #sound{margin-left:0}
+ #app header .brand{font-size:17px}
+ #app header{gap:6px}
+ #app #uiLang{max-width:94px}
+ #app #lobby .seat canvas{width:30px}
+ #app .pick button{font-size:13px}
+}
+@media(max-width:370px){
+ #app header .brand .badgeHero{display:none}
+ #app header .brand{font-size:16px}
+ #app header #sound,#app header #leave{font-size:12px;padding-inline:6px}
+ #app .pick b{font-size:18px}
+ #app .keys button.edit{font-size:11px}
+ #app .resultRow{font-size:11px}
+}
+@media(max-width:700px) and (max-height:519px){
+ html:not(:lang(zh)) #home .showcase{min-height:200px}
+}
+</style><script>
+'use strict';
+// Only game identifiers are stored. Never store a nickname, room code or invitation URL.
+function rememberGame(id){
+ try{
+  const key='wj.hub.recent.v1';
+  let list;
+  try{list=JSON.parse(localStorage.getItem(key))}catch{}
+  const previous=Array.isArray(list)?list.filter(s=>typeof s==='string'&&/^(?:[a-z-]+|party:[a-z]+)$/.test(s)&&s!==id):[];
+  localStorage.setItem(key,JSON.stringify([id,...previous].slice(0,3)));
+ }catch{}
+}
+function createPinyinUI(){
+  const $=id=>document.getElementById(id),app=$('app');
+  let bg,engineReady=false;
+  const site='https://luwenjieph-cyber.github.io/pinyin-hero-lan/';
+  const local=location.protocol==='http:'&&/^\/[\w-]{22}\/lan\/hero$/.test(location.pathname);
+  const base=local?location.origin+location.pathname:location.protocol==='file:'?site:location.origin+location.pathname;
+  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Menu language is independent of the host's choice of spelling prompts.
+  const pageURL=new URL(location.href);
+  let ui='en';
+  const requested=pageURL.searchParams.get('lang')||'en';
+  if(requested.startsWith('zh'))ui='zh';
+  else if(requested==='es')ui='es';
+  const text=(zh,en,es)=>ui==='zh'?zh:ui==='es'?es:en;
+  const messages={
+    '联机信令暂时不可用，请检查网络后重试。':['The connection service is busy. Check your network and try again.','El servicio no está disponible. Revisa la conexión e inténtalo de nuevo.'],
+    '手机之间没有连通。请连接同一热点，检查设备隔离后重试。':['The devices could not connect. Join the same hotspot and allow devices to communicate.','Los dispositivos no se conectaron. Usa el mismo punto de acceso y permite la comunicación entre dispositivos.'],
+    '房间未开放或邀请已过期，请让房主重新开房。':['This room is closed or the invite has expired. Ask the host for a new link.','La sala está cerrada o el enlace ha caducado. Pide una invitación nueva.'],
+    '当前连接请求较多，请稍后再试。':['Too many connection requests. Try again shortly.','Hay muchas solicitudes. Vuelve a intentarlo en un momento.'],
+    '房间连接已存在，请重新开房。':['This room is already in use. Create another room.','Esta sala ya está en uso. Crea otra.'],
+    '邀请链接无效。':['Invalid invite link.','Enlace de invitación no válido.'],
+    '请用支持 WebRTC 的手机浏览器打开。':['Open this in a browser that supports WebRTC.','Usa un navegador compatible con WebRTC.'],
+    '联机组件未加载，请刷新页面。':['Multiplayer could not load. Reload this page.','No se pudo cargar el modo multijugador. Recarga la página.'],
+    '与房主失去连接，请重新扫码。':['Lost connection to the host. Scan the QR code again.','Se perdió la conexión con el anfitrión. Vuelve a escanear el código.'],
+    '连接超时。请确认手机在同一个热点，并保持房主页面打开。':['Connection timed out. Join the same hotspot and keep the host page open.','Tiempo de espera agotado. Usa el mismo punto de acceso y mantén abierta la página del anfitrión.'],
+    '房间已满或已经开局。':['The room is full or the game has started.','La sala está llena o la partida ya empezó.'],
+    '已离开房间。':['You left the room.','Has salido de la sala.'],
+    '与房主的直连已关闭。':['The host disconnected.','El anfitrión se desconectó.'],
+    '连接失败，请重新开房。':['Could not connect. Create a new room.','No se pudo conectar. Crea otra sala.'],
+    '开房失败，请检查网络。':['Could not open the room. Check your network.','No se pudo abrir la sala. Revisa la conexión.']
+  };
+  function errorText(message){
+    if(!message||ui==='zh')return message;
+    return messages[message]?.[ui==='es'?1:0]||text('连接失败','Check the connection and try again.','Comprueba la conexión e inténtalo de nuevo.');
+  }
+  const keyHint=py=>ui==='zh'?' <code>'+py+'</code>':'';
+  const modes={};
+  function translateMenu(){
+    document.documentElement.lang=ui==='zh'?'zh-CN':ui;
+    document.title=text('拼音勇者','Pinyin Hero','Héroe del pinyin')+' · BumpBo';
+    $('uiLang').value=ui;
+    $('uiLang').setAttribute('aria-label',text('界面语言','Menu language','Idioma del menú'));
+    $('hero-name').innerHTML=text('拼音<b>勇者</b>','Pinyin <b>Hero</b>','Héroe del <b>pinyin</b>');
+    $('sound').setAttribute('aria-label',text('切换声音','Toggle sound','Activar o silenciar'));
+    $('sound').textContent=audioOn?text('♫ 开','♫ On','♫ Sí'):text('♫ 关','♫ Off','♫ No');
+    $('leave').textContent=text('退出','Leave','Salir');
+    const solo=document.querySelector('.openSolo');
+    solo.innerHTML=text('单人冒险 <span>Play solo</span> ↗','Play solo ↗','Jugar solo ↗');
+    solo.search='?lang='+ui+'&game='+ui;
+    $('nameLabel').textContent=text('我的昵称','Nickname','Apodo');
+    $('name').placeholder=text('输入昵称','Choose a nickname','Elige un apodo');
+    document.querySelector('.pick').setAttribute('aria-label',text('选择玩法','Game mode','Modo de juego'));
+    const choices=[
+      ['1V1',text('单人对决','Duel','Duelo')],
+      ['2V2',text('组队对决','Teams','Equipos')],
+      [text('合作','Co-op','Coop.'),text('双人守护','Defend','Defensa')]
+    ];
+    document.querySelectorAll('[data-mode]').forEach((el,i)=>{
+      const [mode,label]=choices[i];
+      el.innerHTML='<b>'+mode+'</b>'+label;
+    });
+    $('diffLabel').textContent=text('词库难度','Difficulty','Dificultad');
+    $('langLabel').textContent=text('输入语言','Type in','Escribir en');
+    const diffs=text(['简单 · Easy','普通 · Normal','困难 · Hard','噩梦 · Nightmare'],['Easy','Normal','Hard','Nightmare'],['Fácil','Normal','Difícil','Pesadilla']);
+    Array.from($('diff').options).forEach((option,i)=>option.textContent=diffs[i]);
+    $('lang').options[0].textContent=text('中文 · 拼音','Pinyin','Pinyin');
+    $('lang').options[1].textContent=text('英语 · English','English','Inglés');
+    $('inviteLabel').textContent=text('邀请链接','Invite link','Enlace de invitación');
+    $('invite').placeholder=text('粘贴房主分享的完整链接','Paste the full link from the host','Pega el enlace del anfitrión');
+    $('fullLink').setAttribute('aria-label',$('inviteLabel').textContent);
+    $('board').setAttribute('aria-label',text('拼写键盘','Spelling keyboard','Teclado'));
+    $('copy').innerHTML=text('复制邀请链接','Copy invite link','Copiar invitación')+keyHint('fuzhi');
+    document.querySelector('#share p').textContent=text('连接同一个热点，用相机扫码加入','Join the same hotspot and scan this code to play.','Usa el mismo punto de acceso y escanea este código para jugar.');
+    document.querySelector('#waiting p').textContent=text('准备后等待房主开始，请保持页面打开。','Tap Ready, then keep this page open until the host starts.','Pulsa «Listo» y deja la página abierta hasta que el anfitrión empiece.');
+    $('again').innerHTML=text('再来一局','Play again','Otra partida')+keyHint('zailai');
+    $('exitResult').innerHTML=text('返回大厅','Back to lobby','Volver al inicio')+keyHint('fanhui');
+    document.querySelector('#confirm h2').textContent=text('退出本局？','Leave the game?','¿Salir de la partida?');
+    $('stay').textContent=text('继续游戏','Keep playing','Seguir jugando');
+    $('quit').textContent=text('确认退出','Leave','Salir');
+    const clear=document.querySelector('[data-key="Enter"]');
+    if(clear)clear.textContent=text('清空','Clear','Borrar');
+    modes.pk=[text('1V1 · 传送门对决','1v1 · Portal duel','1v1 · Duelo de portales'),text('击败怪物，把它送到对手的战场。坚持 3 分钟，拼得分和剩余生命。','Send defeated monsters to your rival. After three minutes, the highest score wins. Health breaks ties.','Envía los monstruos derrotados a tu rival. Sobrevive tres minutos. Gana quien tenga más puntos y, en caso de empate, más vida.')];
+    modes.duo=[text('2V2 · 组队对决','2v2 · Team duel','2v2 · Duelo en equipo'),text('两人共守一条生命，打倒的怪物会穿过传送门，扑向对面的小队。','Share health with a teammate. Defeated monsters cross the portal to the other team.','Comparte vida con tu compañero. Los monstruos derrotados pasan al otro equipo.')];
+    modes.coop=[text('双人守护','Co-op · Defend together','Coop. · Defensa en pareja'),text('两人共用生命，分头清除 12 只怪物，再合力逐字击败首领。','Share health, defeat 12 monsters and spell out the final attack together.','Comparte vida, derrota a 12 monstruos y completa el ataque final en pareja.')];
+  }
+  $('uiLang').onchange=()=>{
+    if(busy||screen!=='home')return;
+    ui=$('uiLang').value;
+    pageURL.searchParams.set('lang',ui);
+    try{history.replaceState(null,'',pageURL.pathname+pageURL.search+location.hash)}catch{}
+    translateMenu();home(guest);
+  };
+  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const invitation=raw=>String(raw||'').trim().match(/(?:^|#join=)([0-9a-f]{32})$/)?.[1];
+  const gameURL=id=>base+(local?'':'?lang='+ui)+'#join='+id;
+  let session=null,view=null,screen='home',guest=false,choice='pk',roomCode='',rendered='',actions='',pred=null,seq=0;
+  let lastFrame=0,busy=false,ctx,bank,track,audioOn=true,command='',wake=null;
+  const mine=v=>v?.players.find(x=>x.id===v.self);
+  const button=(id,title,py,cls='')=>'<button class="'+cls+'" data-op="'+id+'">'+title+keyHint(py)+'</button>';
+  function sound(){
+    if(!engineReady||!audioOn)return;
+    try{
+      if(!ctx){
+        ctx=new AudioContext();bank=soundBank(ctx);bank.music.gain.value=.21;bank.effects.gain.value=.52
+      }
+      if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+    }catch{}
+  }
+  function cue(key){if(bank&&audioOn)bank.cue(key,ctx.currentTime+.008)}
+  function music(){
+    if(!audioOn||!bank||ctx.state!=='running'||document.hidden)return;
+    const song=screen==='play'?(view.enemies?.[0]?.boss?'boss':'adventure'):screen==='end'?'camp':'title';
+    const now=ctx.currentTime;
+    if(track?.id!==song){
+      if(track){track.level.gain.cancelScheduledValues(now);track.level.gain.setTargetAtTime(0,now,.08)}
+      track=bank.song(song,now+.01)
+    }
+    if(track.next<now-.03)track.next=now+.01;
+    while(track.next<now+.13){track.step(track.index++,track.next);track.next+=track.unit}
+  }
+
+  $('sound').onclick=()=>{
+    audioOn=!audioOn;$('sound').textContent=audioOn?text('♫ 开','♫ On','♫ Sí'):text('♫ 关','♫ Off','♫ No');
+    if(audioOn){sound();cue('button')}else ctx?.suspend().catch(()=>{})
+  };
+  async function keepAwake(){
+    if(!navigator.wakeLock||wake||document.hidden||screen==='home')return;
+    try{
+      wake=await navigator.wakeLock.request('screen');
+      wake.addEventListener('release',()=>{wake=null})
+    }catch{}
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){keepAwake();if(ctx&&audioOn)sound()}
+  });
+  function show(next){
+    if(next===screen)return;
+    if(screen==='home'&&next!=='home')requestAnimationFrame(draw);
+    screen=app.dataset.screen=next;
+    for(const name of ['home','lobby','play','end'])$(name).hidden=next!==name;
+    $('leave').hidden=next==='home';rendered=actions=command='';pred=null;
+    if(next==='home')wake?.release().catch(()=>{});else keepAwake();
+    window.scrollTo(0,0)
+  }
+  function home(join){
+    guest=join;
+    $('connection').textContent=text('热点联机','Multiplayer','Multijugador');
+    $('guestOptions').hidden=!join;$('hostOptions').hidden=join;
+    $('headline').textContent=join?text('加入好友的房间','Join a friend','Únete a un amigo'):modes[choice][0];
+    $('intro').textContent=join?text('和房主连接同一个热点。确认昵称后加入，不需要安装。','Use the same hotspot as the host. Enter a nickname and paste the invite link.','Conéctate al mismo punto de acceso, elige un apodo y pega la invitación.'):modes[choice][1];
+    $('open').innerHTML=join?text('加入房间','Join room','Unirse a la sala')+keyHint('jiaru'):text('创建房间','Create room','Crear sala')+keyHint('chuangjian');
+    $('open').disabled=!engineReady;
+    if(!engineReady)$('open').textContent=text('游戏加载中…','Loading game…','Cargando juego…');
+    $('switch').innerHTML=join?text('我要开房','Create a room instead','Prefiero crear una sala')+keyHint('kaifang'):text('已有邀请链接','Join with a link','Unirme con un enlace')+keyHint('jiaru');
+    $('status').textContent='';
+    $('network').textContent=local?text('局域网配对 · 所有设备都要连接同一个热点。','All players must connect to the same hotspot.','Todos deben conectarse al mismo punto de acceso.'):
+      text('用同一热点联网配对，开战后手机直连。保持页面在前台，避免切换网络。','Join the same hotspot. Keep this page open and stay on that network during play.','Usa el mismo punto de acceso. Mantén la página abierta y no cambies de red durante la partida.');
+    for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===choice);
+    show('home')
+  }
+  function loading(value){
+    busy=value;
+    for(const el of $('setup').elements)el.disabled=value;
+    $('leave').hidden=!value;$('uiLang').hidden=value;
+    if(value)$('status').textContent=guest?text('正在连接房主…','Connecting to the host…','Conectando con el anfitrión…'):text('正在创建房间…','Creating a room…','Creando sala…')
+  }
+  function leave(note=''){
+    $('confirm').close();session?.stop();session=null;view=null;loading(false);
+    $('qr').replaceChildren();$('fullLink').value='';$('fullLink').hidden=true;
+    if(!note){
+      $('invite').value='';
+      if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+    }
+    home(!!note&&guest);$('status').textContent=errorText(note);
+    seq=0;roomCode='';$('roomTip').textContent=''
+  }
+  function open(){
+    if(!engineReady||busy||session)return;
+    const code=guest?invitation($('invite').value):'';
+    if(guest&&!code){$('status').textContent=text('请粘贴房主发来的邀请链接。','Paste the full invite link from the host.','Pega el enlace completo del anfitrión.');$('invite').focus();return}
+    document.activeElement?.blur();sound();cue('button');
+    const name=$('name').value.trim();
+    try{sessionStorage.setItem('pyh-name',name)}catch{}
+    loading(true);
+    session=LanSession.create({room:code,name,mode:choice,diff:$('diff').selectedIndex,lang:$('lang').value},receive,leave)
+  }
+  $('setup').onsubmit=e=>{e.preventDefault();open()};
+  $('switch').onclick=()=>home(!guest);
+  for(const el of document.querySelectorAll('[data-mode]'))el.onclick=()=>{choice=el.dataset.mode;home(false)};
+  function quit(){
+    if(busy||!session||screen==='end')return leave();
+    $('leaveText').textContent=session.host?text('房主退出会关闭所有人的房间。','Leaving will close the room for everyone.','Si sales, la sala se cerrará para todos.'):text('战斗中退出会结束本局。','Leaving during a match ends the round.','Si sales durante la partida, termina la ronda.');
+    $('confirm').showModal()
+  }
+  $('leave').onclick=quit;
+  $('stay').onclick=()=>$('confirm').close();
+  $('quit').onclick=$('exitResult').onclick=()=>leave();
+  $('again').onclick=()=>session?.command({type:'rematch'});
+  $('copy').onclick=async()=>{
+    const input=$('fullLink');
+    try{await navigator.clipboard.writeText(input.value);$('roomTip').textContent=text('邀请链接已复制。','Invite link copied.','Invitación copiada.')}
+    catch{input.hidden=false;input.focus();input.select();input.setSelectionRange(0,input.value.length);$('roomTip').textContent=text('长按选中的链接即可复制。','Press and hold the selected link to copy it.','Mantén pulsado el enlace para copiarlo.')}
+  };
+  $('lobby').onclick=e=>{
+    const b=e.target.closest('[data-op]');if(!b)return;
+    const type=b.dataset.op;
+    if(type==='kick'||type==='team')session.command({type,id:b.dataset.player});
+    else if(type==='ready')session.command({type,value:!mine(view).ready});
+    else if(type==='start')session.command({type});
+    cue('button')
+  };
+  function lobby(s){
+    const host=s.self===s.host,joined=s.players.length;
+    const key=JSON.stringify(s.players.map(p=>[p.id,p.name,p.seat,p.ready,p.online]));
+    if(key===rendered)return;
+    rendered=key;
+    $('roomTitle').textContent=modes[s.mode][0];
+    $('roomBadge').textContent=text('房间 ','Room ','Sala ')+roomCode.slice(-6).toUpperCase()+' · '+joined+'/'+s.capacity;
+    $('roomSub').textContent=$('diff').options[s.diff].text+' · '+(s.lang==='zh'?text('拼音','Pinyin','Pinyin'):text('English','English','Inglés'))+' · 03:00';
+    $('share').hidden=!host;$('waiting').hidden=host;
+    if(host&&!$('qr').childElementCount){
+      const link=gameURL(roomCode);
+      $('qr').innerHTML=LanQR(link);$('fullLink').value=link
+    }
+    $('seats').innerHTML=Array.from({length:s.capacity},(_,i)=>{
+      const player=s.players.find(p=>p.seat===i);
+      const side=s.mode==='coop'?text('守护者','Defender','Defensa'):i%2?text('B 队','Team B','Equipo B'):text('A 队','Team A','Equipo A');
+      if(!player)return '<div class="seat empty">＋ '+side+text(' · 等待加入',' · Open seat',' · Sitio libre')+'</div>';
+      const team=host&&s.mode==='duo'&&joined>=3&&player.team===1?'<button data-op="team" data-player="'+player.id+'">'+text('同队','Team up','Unir')+'</button>':'';
+      const kick=host&&player.id!==s.host?'<button data-op="kick" data-player="'+player.id+'" aria-label="'+text('移出房间','Remove player','Expulsar')+'">×</button>':'';
+      return '<div class="seat"><canvas data-role="'+player.hero+'"></canvas><strong style="color:'+LanArt.colors[i]+'">'+safe(player.name)+
+        (player.id===s.self?text(' · 我',' · You',' · Tú'):'')+'<small>'+side+(player.id===s.host?text(' · 房主',' · Host',' · Anfitrión'):'')+'</small></strong>'+
+        '<span class="ready">'+(!player.online?text('掉线','Offline','Sin red'):player.ready?text('就绪','Ready','Listo'):text('等待','Waiting','En espera'))+'</span>'+team+kick+'</div>'
+    }).join('');
+    for(const el of $('seats').querySelectorAll('canvas'))Art.portrait(el,el.dataset.role,4);
+    $('roomActions').innerHTML=host?button('start',text('开始对战','Start match','Iniciar partida'),'kaishi','primary'):button('ready',mine(s).ready?text('取消准备','Not ready','Cancelar'):text('准备','Ready','Listo'),'zhunbei','primary');
+    if(host)$('roomActions').firstChild.disabled=!s.canStart;
+    const n=s.capacity-joined;
+    $('roomTip').textContent=host?(n?text('还需要 '+n+' 位玩家。','Waiting for '+n+' more '+(n===1?'player.':'players.'),'Faltan jugadores: '+n):s.canStart?text('全员就绪，房主可以开始。','Everyone is ready. Start the match when you’re ready.','Todos listos. Ya puedes empezar.'):text('等待所有人准备。','Waiting for everyone to tap Ready.','Esperando a que todos pulsen «Listo».')):''
+  }
+  const targetKey=(s,e)=>s.lang==='zh'?e.py:e.english;
+  function commandKey(key){
+    if(screen!=='play'||view.phase!=='play'||view.paused||$('confirm').open)return;
+    sound();cue(key.length===1?'key':'erase');
+    const person=mine(view);
+    if(!pred)pred={prefix:person.prefix,id:person.target,wrong:!!person.wrong};
+    let id=pred.id;
+    if(key==='Enter')pred=null;
+    else if(key==='Backspace'){
+      if(!pred.wrong)pred.prefix=pred.prefix.slice(0,-1);
+      pred.wrong=false;if(!pred.prefix)pred.id=null
+    }else{
+      const next=pred.prefix+key;
+      const target=view.enemies.find(e=>(id==null||id===e.id)&&targetKey(view,e).startsWith(next));
+      if(target){
+        pred.prefix=next;pred.id=id=target.id;pred.wrong=false;
+        if(next===targetKey(view,target))pred={prefix:'',id:null,wrong:false}
+      }else pred.wrong=true
+    }
+    seq++;session.command({type:'key',round:view.round,key,target:id??null})
+  }
+  function makeKeyboard(){
+    for(const row of ['qwertyuiop','asdfghjkl','!zxcvbnm<']){
+      const container=document.createElement('div');container.className='keys';
+      for(const letter of row){
+        const b=document.createElement('button'),key=letter==='!'?'Enter':letter==='<'?'Backspace':letter;
+        b.textContent=letter==='!'?text('清空','Clear','Borrar'):letter==='<'?'⌫':key;
+        b.type='button';b.dataset.key=key;
+        if(key.length>1)b.className='edit';
+        b.onpointerdown=e=>{
+          if(e.button!==0)return;
+          e.preventDefault();b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),105);commandKey(key)
+        };
+        b.onclick=e=>{if(!window.PointerEvent||(!e.detail&&!e.pointerType))commandKey(key)};
+        container.appendChild(b)
+      }
+      $('board').appendChild(container)
+    }
+  }
+  function teamBar(t,title,foe=false){
+    return '<div class="team'+(foe?' foe':'')+'"><div><b>'+title+'</b><span>♥ '+t.hp+'</span><strong>'+t.score+'</strong></div>'+
+      '<i><i style="--health:'+100*t.hp/t.maxHp+'%"></i></i></div>'
+  }
+  const clock=ms=>{const sec=Math.ceil(Math.max(0,ms)/1000);return [Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':')};
+  function mark(letters,n){
+    let out='',i=0;
+    for(const c of letters)out+=/[a-z]/i.test(c)&&i++<n?'<u>'+c+'</u>':safe(c);
+    return out
+  }
+  function line(e,cn){
+    let i=0;
+    return safe(cn?e.line:e.lineEn).replace(cn?/[\u4e00-\u9fff]/g:/[a-z]+/ig,w=>i++===e.cursor?'<b>'+w+'</b>':w)
+  }
+  function renderBattle(s){
+    const self=mine(s),coop=s.mode==='coop',cn=s.lang==='zh',own=s.teams[s.team],other=s.teams[1-s.team];
+    const stats=teamBar(own,coop?text('全队','Team','Equipo'):text('我方','Us','Equipo'))+'<div class="timer">'+clock(s.remaining)+'<small>'+text('第 '+s.wave+' 波','Wave '+s.wave,'Oleada '+s.wave)+'</small></div>'+
+      (coop?'<div class="team"><div><b>'+(s.kills>=s.goal?text('首领战','Boss','Jefe'):text('协作','Co-op','Coop.'))+'</b><strong>'+Math.min(s.goal,s.kills)+' / '+s.goal+'</strong></div></div>':teamBar(other,text('对方','Rivals','Rival'),true));
+    if(stats!==actions){$('teams').innerHTML=stats;actions=stats}
+    const pause=s.paused,overlay=$('timeOverlay');
+    overlay.hidden=s.phase==='play'&&!pause;
+    overlay.className=pause?'':'count';
+    if(!overlay.hidden)overlay.textContent=pause?text('等待队员恢复连接…','Waiting for players to reconnect…','Esperando la reconexión…'):Math.max(1,Math.ceil(s.wait/1000));
+    const entries=s.enemies.slice().sort((a,b)=>a.gate-b.gate);
+    const key=JSON.stringify([entries.map(e=>[e.id,e.hp]),self.prefix,self.wrong,s.players.map(p=>[p.prefix,p.score]),s.inTransit.map(e=>e.id),own.queued,s.phase]);
+    if(key===rendered)return;
+    rendered=key;
+    $('typing').hidden=!overlay.hidden;
+    $('myText').innerHTML=safe(self.prefix)+(self.wrong?'<u>'+safe(self.wrong)+'</u>':'');
+    $('partners').innerHTML=s.players.filter(x=>x.team===s.team).map(p=>'<span>'+safe(p.name)+' · '+(p.id===s.self?text('我 ','You ','Tú ')+p.score:safe(p.prefix||p.score))+'</span>').join('');
+    const arriving=s.inTransit.filter(x=>x.to===s.team).length,coming=arriving+own.queued;
+    const boss=entries[0]?.boss?entries[0]:null;
+    $('battleLine').innerHTML=boss?line(boss,cn):coop?text('击败 12 只怪物，合力打首领','Defeat 12 monsters, then take on the boss together.','Eliminad a 12 monstruos y luego al jefe.'):
+      text('已送出','Sent','Envíos')+' <b>'+s.players.filter(p=>p.team===s.team).reduce((n,p)=>n+p.sent,0)+'</b> · '+text('来袭','Incoming','Llegan')+' <b>'+coming+'</b> · '+text('连击','Combo','Combo')+' <b>'+self.combo+'</b>';
+    $('prompts').innerHTML=entries.map(e=>{
+      const active=e.id===self.target,syllables=cn?(e.syllables||e.py):e.en;
+      const secondary=e.boss?(cn?e.lineEn:e.line):cn?e.en:e.han;
+      return '<div data-enemy="'+e.id+'" class="prompt'+(active?' focus':'')+(e.boss?' boss':'')+(e.fromPortal?' portal':'')+(cn?'':' english')+'">'+
+        (cn?'<strong>'+(e.fromPortal?'↯ ':'')+safe(e.han)+'</strong>':'')+'<code>'+(!cn&&e.fromPortal?'↯ ':'')+mark(syllables,active?self.prefix.length:0)+'</code>'+
+        '<small>'+safe(secondary)+'</small><i><i style="--health:'+100*e.hp/e.maxHp+'%"></i></i></div>'
+    }).join('')
+  }
+  function results(s){
+    if(rendered)return;
+    rendered='end';
+    const win=s.winners.includes(s.self),coop=s.mode==='coop';
+    $('resultBadge').textContent=modes[s.mode][0];
+    $('outcome').textContent=s.reason==='draw'?text('平局','Draw','Empate'):win?text(coop?'守护成功':'对决胜利','Victory','Victoria'):text(coop?'守护失败':'对决失利','Defeat','Derrota');
+    const reasons={
+      time:text('时间到 · 先比分数，同分再比生命','Time is up. Highest score wins. Health breaks a tie.','Se acabó el tiempo. Si hay empate a puntos, gana quien tenga más vida.'),
+      ko:text('一方生命耗尽','A team ran out of health.','Un equipo se quedó sin vida.'),
+      draw:text('双方战成平手','The teams tied.','Los equipos empataron.'),
+      left:text('队员已离开，本局结束','A player left. The match has ended.','Un jugador salió. Fin de la partida.'),
+      boss:text('首领已击败','Boss defeated.','Jefe derrotado.'),
+      timeout:text('挑战时间已到','Time is up.','Se acabó el tiempo.'),
+      defeat:text('队伍生命耗尽','Your team ran out of health.','Tu equipo se quedó sin vida.')
+    };
+    $('reason').textContent=reasons[s.reason]||text('本局已结束','Match over.','Fin de la partida.');
+    $('teamTotals').innerHTML=s.teams.map(t=>'<div class="tallyTeam">'+(coop?text('合计','Total','Total'):t.id===s.team?text('我方','Us','Equipo'):text('对方','Rivals','Rival'))+'<b>'+t.score+text(' 分',' pts',' pts')+'</b><span>♥ '+t.hp+' / '+t.maxHp+'</span></div>').join('');
+    const headings=[text('勇者','Hero','Héroe'),text('得分','Score','Puntos'),text('击败','Kills','Bajas'),coop?text('攻击','Hits','Golpes'):text('传送','Sent','Envíos'),text('准确率','Accuracy','Acierto')];
+    $('results').innerHTML='<div class="resultRow">'+headings.map(h=>'<span>'+h+'</span>').join('')+'</div>'+
+      s.players.map((p,i)=>'<div class="resultRow"><span style="color:'+LanArt.colors[i]+'">'+(coop?'':p.team?'B · ':'A · ')+safe(p.name)+'</span><span>'+p.score+'</span><span>'+p.kills+'</span><span>'+(coop?p.hit:p.sent)+'</span><span>'+p.accuracy+'%</span></div>').join('');
+    $('again').hidden=!session.host;
+    cue(win?'victory':'defeat')
+  }
+  function receive(next,code,ack){
+    if(!session||!next)return;
+    if(seq<=ack)pred=null;
+    const before=mine(view),now=mine(next);
+    if(next.phase==='play'&&view?.phase==='play'){
+      if(now.hit>before.hit)cue(Battle.styles[now.hero]?.kind||'slash');
+      else if(now.errors>before.errors)cue('miss');
+      if(now.hp<before.hp)cue('hurt')
+    }else if(next.phase==='play')cue('start');
+    roomCode=code;view=next;
+    if(busy){loading(false);$('status').textContent=''}
+    const phase=next.phase==='countdown'?'play':next.phase;
+    if(phase==='play'&&screen!=='play')rememberGame('party:hero');
+    show(phase);
+    $('connection').textContent=phase==='lobby'?text('组队大厅','Lobby','Sala'):next.mode==='pk'?'1V1':next.mode==='duo'?'2V2':text('双人守护','Co-op','Coop.');
+    if(phase==='lobby')lobby(next);
+    else if(phase==='end')results(next);
+    else renderBattle(next)
+  }
+  function draw(ms){
+    if(screen==='home')return;
+    requestAnimationFrame(draw);
+    if(document.hidden||ms-lastFrame<(screen==='play'?16:40)||screen==='end'||screen==='lobby'&&session?.host)return;
+    lastFrame=ms;
+    const canvas=$(screen==='lobby'?'camp':'field');
+    if(!bg)bg=Art.bake();
+    LanArt.draw(canvas,bg,view,view?.self,ms/1000,quiet)
+  }
+  addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat||$('confirm').open)return;
+    if(e.key==='Escape'){e.preventDefault();if(session)quit();else home(false);return}
+    if(e.target.matches?.('input,select')||busy)return;
+    const key=e.key.length===1?e.key.toLowerCase():e.key;
+    if(screen==='play'){
+      if(/^(?:[a-z]|Backspace|Enter)$/.test(key)){e.preventDefault();commandKey(key)}
+      return
+    }
+    if(screen==='home'&&/^[123]$/.test(key))return document.querySelectorAll('[data-mode]')[+key-1].click();
+    const controls=screen==='home'?{chuangjian:'open',jiaru:guest?'open':'switch',kaifang:'switch'}:screen==='lobby'?{kaishi:'start',zhunbei:'ready',fuzhi:'copy'}:{zailai:'again',fanhui:'exitResult'};
+    if(!/^[a-z]$/.test(key))return;
+    command=(command+key).slice(-16);
+    for(const [word,id] of Object.entries(controls))if(command.endsWith(word)){
+      const b=$(id)||document.querySelector('[data-op="'+id+'"]');
+      if(b?.offsetWidth)b.click();command='';break
+    }
+  });
+  function readInvitation(){
+    const id=invitation(location.hash);
+    if(!session&&id){$('invite').value=gameURL(id);home(true)}
+  }
+  try{$('name').value=sessionStorage.getItem('pyh-name')||''}catch{}
+  $('download').href=site+'pinyin-hero-lan.zip';
+  $('installation').hidden=true;
+  addEventListener('hashchange',readInvitation);
+  addEventListener('pagehide',()=>{if(session)leave()});
+  translateMenu();home(false);readInvitation();
+  function start(){
+    if(engineReady)return;
+    engineReady=true;
+    home(guest);
+    makeKeyboard();
+    setInterval(music,50);
+  }
+  return {start,get state(){return view},get screen(){return screen}}
+}
+
+</script>
+</head>
 <body>
 <main id="app" data-screen="home">
   <header>
-    <div class="brand"><span aria-hidden="true" class="badgeHero"></span> 拼音<b>勇者</b></div>
+    <div class="brand"><span aria-hidden="true" class="badgeHero"></span><strong id="hero-name">拼音<b>勇者</b></strong></div>
     <span id="connection">热点联机</span>
+    <select id="uiLang" aria-label="Menu language"><option value="en">English</option><option value="zh">中文</option><option value="es">Español</option></select>
     <button type="button" id="sound" aria-label="切换声音">♫ 开</button>
     <button type="button" id="leave" hidden>退出</button>
   </header>
@@ -317,7 +785,7 @@ body{background:radial-gradient(#ffedac1a 1px,transparent 1.6px) 0 0/23px 23px,r
       <a class="openSolo" href="https://luwenjieph-cyber.github.io/pinyin-hero-lan/play/">单人冒险 <span>Play solo</span> ↗</a>
     </div>
     <form id="setup">
-      <label class="field">我的昵称 <span>Nickname</span><input id="name" placeholder="输入昵称" autocomplete="off" maxlength="10" enterkeyhint="done"></label>
+      <label class="field"><strong id="nameLabel">我的昵称</strong><input id="name" placeholder="输入昵称" autocomplete="off" maxlength="10" enterkeyhint="done"></label>
       <div id="hostOptions">
         <div class="pick" aria-label="选择玩法">
           <button type="button" data-mode="pk"><b>1V1</b>单人对决</button>
@@ -325,12 +793,12 @@ body{background:radial-gradient(#ffedac1a 1px,transparent 1.6px) 0 0/23px 23px,r
           <button type="button" data-mode="coop"><b>合作</b>双人守护</button>
         </div>
         <div class="filters">
-          <label>词库难度<select id="diff"><option>简单 · Easy</option><option>普通 · Normal</option><option>困难 · Hard</option><option>噩梦 · Nightmare</option></select></label>
-          <label>输入语言<select id="lang"><option value="zh">中文 · 拼音</option><option value="en">英语 · English</option></select></label>
+          <label><strong id="diffLabel">词库难度</strong><select id="diff"><option>简单 · Easy</option><option>普通 · Normal</option><option>困难 · Hard</option><option>噩梦 · Nightmare</option></select></label>
+          <label><strong id="langLabel">输入语言</strong><select id="lang"><option value="zh">中文 · 拼音</option><option value="en">英语 · English</option></select></label>
         </div>
       </div>
-      <div id="guestOptions" hidden><label class="field">邀请链接<input id="invite" autocomplete="off" placeholder="粘贴房主分享的完整链接" autocapitalize="off"></label></div>
-      <button id="open" class="primary" type="submit">创建房间 <code>chuangjian</code></button>
+      <div id="guestOptions" hidden><label class="field"><strong id="inviteLabel">邀请链接</strong><input id="invite" autocomplete="off" placeholder="粘贴房主分享的完整链接" autocapitalize="off"></label></div>
+      <button id="open" class="primary" type="submit" disabled>Loading game…</button>
       <button type="button" id="switch">已有邀请链接 <code>jiaru</code></button>
       <p id="status" role="status"></p>
       <p class="caption" id="network"></p>
@@ -376,6 +844,7 @@ body{background:radial-gradient(#ffedac1a 1px,transparent 1.6px) 0 0/23px 23px,r
   </section>
   <dialog id="confirm"><h2>退出本局？</h2><p id="leaveText"></p><button id="stay" class="primary">继续游戏</button><button id="quit">确认退出</button></dialog>
 </main>
+<script>const LanUI=createPinyinUI();</script>
 <script>
 /*
 QR encoder used by phone-link.js, copied unchanged from
@@ -9041,317 +9510,11 @@ const LanSession=(()=>{
 })();
 
 </script>
-<script>
-'use strict';
-const LanUI=(()=>{
-  const $=id=>document.getElementById(id),app=$('app'),bg=Art.bake();
-  const site='https://luwenjieph-cyber.github.io/pinyin-hero-lan/';
-  const local=location.protocol==='http:'&&/^\/[\w-]{22}\/lan\/hero$/.test(location.pathname);
-  const base=local?location.origin+location.pathname:location.protocol==='file:'?site:location.origin+location.pathname;
-  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const modes={pk:['1V1 · 传送门对决','击败怪物，把它送到对手的战场。坚持 3 分钟，拼得分和剩余生命。'],
-    duo:['2V2 · 组队对决','两人共守一条生命，打倒的怪物会穿过传送门，扑向对面的小队。'],
-    coop:['双人守护','两人共用生命，分头清除 12 只怪物，再合力逐字击败首领。']};
-  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const invitation=raw=>String(raw||'').trim().match(/(?:^|#join=)([0-9a-f]{32})$/)?.[1];
-  const gameURL=id=>base+'#join='+id;
-  let session=null,view=null,screen='home',guest=false,choice='pk',roomCode='',rendered='',actions='',pred=null,seq=0;
-  let lastFrame=0,busy=false,ctx,bank,track,audioOn=true,command='',wake=null;
-  const mine=v=>v?.players.find(x=>x.id===v.self);
-  const button=(id,title,py,cls='')=>'<button class="'+cls+'" data-op="'+id+'">'+title+' <code>'+py+'</code></button>';
-  function sound(){
-    if(!audioOn)return;
-    try{
-      if(!ctx){
-        ctx=new AudioContext();bank=soundBank(ctx);bank.music.gain.value=.21;bank.effects.gain.value=.52
-      }
-      if(ctx.state==='suspended')ctx.resume().catch(()=>{})
-    }catch{}
-  }
-  function cue(key){if(bank&&audioOn)bank.cue(key,ctx.currentTime+.008)}
-  function music(){
-    if(!audioOn||!bank||ctx.state!=='running'||document.hidden)return;
-    const song=screen==='play'?(view.enemies?.[0]?.boss?'boss':'adventure'):screen==='end'?'camp':'title';
-    const now=ctx.currentTime;
-    if(track?.id!==song){
-      if(track){track.level.gain.cancelScheduledValues(now);track.level.gain.setTargetAtTime(0,now,.08)}
-      track=bank.song(song,now+.01)
-    }
-    if(track.next<now-.03)track.next=now+.01;
-    while(track.next<now+.13){track.step(track.index++,track.next);track.next+=track.unit}
-  }
-  setInterval(music,50);
-  $('sound').onclick=()=>{
-    audioOn=!audioOn;$('sound').textContent=audioOn?'♫ 开':'♫ 关';
-    if(audioOn){sound();cue('button')}else ctx?.suspend().catch(()=>{})
-  };
-  async function keepAwake(){
-    if(!navigator.wakeLock||wake||document.hidden||screen==='home')return;
-    try{
-      wake=await navigator.wakeLock.request('screen');
-      wake.addEventListener('release',()=>{wake=null})
-    }catch{}
-  }
-  document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden){keepAwake();if(ctx&&audioOn)sound()}
-  });
-  function show(next){
-    if(next===screen)return;
-    screen=app.dataset.screen=next;
-    for(const name of ['home','lobby','play','end'])$(name).hidden=next!==name;
-    $('leave').hidden=next==='home';rendered=actions=command='';pred=null;
-    if(next==='home')wake?.release().catch(()=>{});else keepAwake();
-    window.scrollTo(0,0)
-  }
-  function home(join){
-    guest=join;
-    $('connection').textContent='热点联机';
-    $('guestOptions').hidden=!join;$('hostOptions').hidden=join;
-    $('headline').textContent=join?'加入好友的房间':modes[choice][0];
-    $('intro').textContent=join?'和房主连接同一个热点。确认昵称后加入，不需要安装。':modes[choice][1];
-    $('open').innerHTML=join?'加入房间 <code>jiaru</code>':'创建房间 <code>chuangjian</code>';
-    $('switch').innerHTML=join?'我要开房 <code>kaifang</code>':'已有邀请链接 <code>jiaru</code>';
-    $('status').textContent='';
-    $('network').textContent=local?'局域网配对 · 所有设备都要连接同一个热点。':
-      '用同一热点联网配对，开战后手机直连。保持页面在前台，避免切换网络。';
-    for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===choice);
-    show('home')
-  }
-  function loading(value){
-    busy=value;
-    for(const el of $('setup').elements)el.disabled=value;
-    $('leave').hidden=!value;
-    if(value)$('status').textContent=guest?'正在连接房主…':'正在创建房间…'
-  }
-  function leave(note=''){
-    $('confirm').close();session?.stop();session=null;view=null;loading(false);
-    $('qr').replaceChildren();$('fullLink').value='';$('fullLink').hidden=true;
-    if(!note){
-      $('invite').value='';
-      if(location.hash)try{history.replaceState(null,'',location.pathname)}catch{}
-    }
-    home(!!note&&guest);$('status').textContent=note;
-    seq=0;roomCode='';$('roomTip').textContent=''
-  }
-  function open(){
-    if(busy||session)return;
-    const code=guest?invitation($('invite').value):'';
-    if(guest&&!code){$('status').textContent='请粘贴房主发来的邀请链接。';$('invite').focus();return}
-    document.activeElement?.blur();sound();cue('button');
-    const name=$('name').value.trim();
-    try{sessionStorage.setItem('pyh-name',name)}catch{}
-    loading(true);
-    session=LanSession.create({room:code,name,mode:choice,diff:$('diff').selectedIndex,lang:$('lang').value},receive,leave)
-  }
-  $('setup').onsubmit=e=>{e.preventDefault();open()};
-  $('switch').onclick=()=>home(!guest);
-  for(const el of document.querySelectorAll('[data-mode]'))el.onclick=()=>{choice=el.dataset.mode;home(false)};
-  function quit(){
-    if(busy||!session||screen==='end')return leave();
-    $('leaveText').textContent=session.host?'房主退出会关闭所有人的房间。':'战斗中退出会结束本局。';
-    $('confirm').showModal()
-  }
-  $('leave').onclick=quit;
-  $('stay').onclick=()=>$('confirm').close();
-  $('quit').onclick=$('exitResult').onclick=()=>leave();
-  $('again').onclick=()=>session?.command({type:'rematch'});
-  $('copy').onclick=async()=>{
-    const input=$('fullLink');
-    try{await navigator.clipboard.writeText(input.value);$('roomTip').textContent='邀请链接已复制。'}
-    catch{input.hidden=false;input.focus();input.select();input.setSelectionRange(0,input.value.length);$('roomTip').textContent='长按选中的链接即可复制。'}
-  };
-  $('lobby').onclick=e=>{
-    const b=e.target.closest('[data-op]');if(!b)return;
-    const type=b.dataset.op;
-    if(type==='kick'||type==='team')session.command({type,id:b.dataset.player});
-    else if(type==='ready')session.command({type,value:!mine(view).ready});
-    else if(type==='start')session.command({type});
-    cue('button')
-  };
-  function lobby(s){
-    const host=s.self===s.host,joined=s.players.length;
-    const key=JSON.stringify(s.players.map(p=>[p.id,p.name,p.seat,p.ready,p.online]));
-    if(key===rendered)return;
-    rendered=key;
-    $('roomTitle').textContent=modes[s.mode][0];
-    $('roomBadge').textContent='房间 '+roomCode.slice(-6).toUpperCase()+' · '+joined+'/'+s.capacity;
-    $('roomSub').textContent=$('diff').options[s.diff].text+' · '+(s.lang==='zh'?'拼音':'English')+' · 03:00';
-    $('share').hidden=!host;$('waiting').hidden=host;
-    if(host&&!$('qr').childElementCount){
-      const link=gameURL(roomCode);
-      $('qr').innerHTML=LanQR(link);$('fullLink').value=link
-    }
-    $('seats').innerHTML=Array.from({length:s.capacity},(_,i)=>{
-      const player=s.players.find(p=>p.seat===i);
-      const side=s.mode==='coop'?'守护者':i%2?'B 队':'A 队';
-      if(!player)return '<div class="seat empty">＋ '+side+' · 等待加入</div>';
-      const team=host&&s.mode==='duo'&&joined>=3&&player.team===1?'<button data-op="team" data-player="'+player.id+'">同队</button>':'';
-      const kick=host&&player.id!==s.host?'<button data-op="kick" data-player="'+player.id+'" aria-label="移出房间">×</button>':'';
-      return '<div class="seat"><canvas data-role="'+player.hero+'"></canvas><strong style="color:'+LanArt.colors[i]+'">'+safe(player.name)+
-        (player.id===s.self?' · 我':'')+'<small>'+side+(player.id===s.host?' · 房主':'')+'</small></strong>'+
-        '<span class="ready">'+(!player.online?'掉线':player.ready?'就绪':'等待')+'</span>'+team+kick+'</div>'
-    }).join('');
-    for(const el of $('seats').querySelectorAll('canvas'))Art.portrait(el,el.dataset.role,4);
-    $('roomActions').innerHTML=host?button('start','开始对战','kaishi','primary'):button('ready',mine(s).ready?'取消准备':'准备','zhunbei','primary');
-    if(host)$('roomActions').firstChild.disabled=!s.canStart;
-    $('roomTip').textContent=host?(joined<s.capacity?'还需要 '+(s.capacity-joined)+' 位玩家。':s.canStart?'全员就绪，房主可以开始。':'等待所有人准备。'):''
-  }
-  const targetKey=(s,e)=>s.lang==='zh'?e.py:e.english;
-  function commandKey(key){
-    if(screen!=='play'||view.phase!=='play'||view.paused||$('confirm').open)return;
-    sound();cue(key.length===1?'key':'erase');
-    const person=mine(view);
-    if(!pred)pred={prefix:person.prefix,id:person.target,wrong:!!person.wrong};
-    let id=pred.id;
-    if(key==='Enter')pred=null;
-    else if(key==='Backspace'){
-      if(!pred.wrong)pred.prefix=pred.prefix.slice(0,-1);
-      pred.wrong=false;if(!pred.prefix)pred.id=null
-    }else{
-      const next=pred.prefix+key;
-      const target=view.enemies.find(e=>(id==null||id===e.id)&&targetKey(view,e).startsWith(next));
-      if(target){
-        pred.prefix=next;pred.id=id=target.id;pred.wrong=false;
-        if(next===targetKey(view,target))pred={prefix:'',id:null,wrong:false}
-      }else pred.wrong=true
-    }
-    seq++;session.command({type:'key',round:view.round,key,target:id??null})
-  }
-  function makeKeyboard(){
-    for(const row of ['qwertyuiop','asdfghjkl','!zxcvbnm<']){
-      const container=document.createElement('div');container.className='keys';
-      for(const letter of row){
-        const b=document.createElement('button'),key=letter==='!'?'Enter':letter==='<'?'Backspace':letter;
-        b.textContent=letter==='!'?'清空':letter==='<'?'⌫':key;
-        b.type='button';b.dataset.key=key;
-        if(key.length>1)b.className='edit';
-        b.onpointerdown=e=>{
-          if(e.button!==0)return;
-          e.preventDefault();b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),105);commandKey(key)
-        };
-        b.onclick=e=>{if(!window.PointerEvent||(!e.detail&&!e.pointerType))commandKey(key)};
-        container.appendChild(b)
-      }
-      $('board').appendChild(container)
-    }
-  }
-  function teamBar(t,title,foe=false){
-    return '<div class="team'+(foe?' foe':'')+'"><div><b>'+title+'</b><span>♥ '+t.hp+'</span><strong>'+t.score+'</strong></div>'+
-      '<i><i style="--health:'+100*t.hp/t.maxHp+'%"></i></i></div>'
-  }
-  const clock=ms=>{const sec=Math.ceil(Math.max(0,ms)/1000);return [Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':')};
-  function mark(letters,n){
-    let out='',i=0;
-    for(const c of letters)out+=/[a-z]/i.test(c)&&i++<n?'<u>'+c+'</u>':safe(c);
-    return out
-  }
-  function line(e,cn){
-    let i=0;
-    return safe(cn?e.line:e.lineEn).replace(cn?/[\u4e00-\u9fff]/g:/[a-z]+/ig,w=>i++===e.cursor?'<b>'+w+'</b>':w)
-  }
-  function renderBattle(s){
-    const self=mine(s),coop=s.mode==='coop',cn=s.lang==='zh',own=s.teams[s.team],other=s.teams[1-s.team];
-    const stats=teamBar(own,coop?'全队':'我方')+'<div class="timer">'+clock(s.remaining)+'<small>第 '+s.wave+' 波</small></div>'+
-      (coop?'<div class="team"><div><b>'+(s.kills>=s.goal?'首领战':'协作')+'</b><strong>'+Math.min(s.goal,s.kills)+' / '+s.goal+'</strong></div></div>':teamBar(other,'对方',true));
-    if(stats!==actions){$('teams').innerHTML=stats;actions=stats}
-    const pause=s.paused,overlay=$('timeOverlay');
-    overlay.hidden=s.phase==='play'&&!pause;
-    overlay.className=pause?'':'count';
-    if(!overlay.hidden)overlay.textContent=pause?'等待队员恢复连接…':Math.max(1,Math.ceil(s.wait/1000));
-    const entries=s.enemies.slice().sort((a,b)=>a.gate-b.gate);
-    const key=JSON.stringify([entries.map(e=>[e.id,e.hp]),self.prefix,self.wrong,s.players.map(p=>[p.prefix,p.score]),s.inTransit.map(e=>e.id),own.queued,s.phase]);
-    if(key===rendered)return;
-    rendered=key;
-    $('typing').hidden=!overlay.hidden;
-    $('myText').innerHTML=safe(self.prefix)+(self.wrong?'<u>'+safe(self.wrong)+'</u>':'');
-    $('partners').innerHTML=s.players.filter(x=>x.team===s.team).map(p=>'<span>'+safe(p.name)+' · '+(p.id===s.self?'我 '+p.score:safe(p.prefix||p.score))+'</span>').join('');
-    const arriving=s.inTransit.filter(x=>x.to===s.team).length,coming=arriving+own.queued;
-    const boss=entries[0]?.boss?entries[0]:null;
-    $('battleLine').innerHTML=boss?line(boss,cn):coop?'击败 12 只怪物，合力打首领':
-      '已送出 <b>'+s.players.filter(p=>p.team===s.team).reduce((n,p)=>n+p.sent,0)+'</b> · 来袭 <b>'+coming+'</b> · 连击 <b>'+self.combo+'</b>';
-    $('prompts').innerHTML=entries.map(e=>{
-      const active=e.id===self.target,syllables=cn?(e.syllables||e.py):e.en;
-      const secondary=e.boss?(cn?e.lineEn:e.line):cn?e.en:e.han;
-      return '<div data-enemy="'+e.id+'" class="prompt'+(active?' focus':'')+(e.boss?' boss':'')+(e.fromPortal?' portal':'')+(cn?'':' english')+'">'+
-        (cn?'<strong>'+(e.fromPortal?'↯ ':'')+safe(e.han)+'</strong>':'')+'<code>'+(!cn&&e.fromPortal?'↯ ':'')+mark(syllables,active?self.prefix.length:0)+'</code>'+
-        '<small>'+safe(secondary)+'</small><i><i style="--health:'+100*e.hp/e.maxHp+'%"></i></i></div>'
-    }).join('')
-  }
-  function results(s){
-    if(rendered)return;
-    rendered='end';
-    const win=s.winners.includes(s.self),coop=s.mode==='coop';
-    $('resultBadge').textContent=modes[s.mode][0];
-    $('outcome').textContent=s.reason==='draw'?'平局':win?coop?'守护成功':'对决胜利':coop?'守护失败':'对决失利';
-    $('reason').textContent=({time:'时间到 · 先比分数，同分再比生命',ko:'一方生命耗尽',draw:'双方战成平手',left:'队员已离开，本局结束',boss:'首领已击败',timeout:'挑战时间已到',defeat:'队伍生命耗尽'})[s.reason]||'本局已结束';
-    $('teamTotals').innerHTML=s.teams.map(t=>'<div class="tallyTeam">'+(coop?'合计':t.id===s.team?'我方':'对方')+'<b>'+t.score+' 分</b><span>♥ '+t.hp+' / '+t.maxHp+'</span></div>').join('');
-    $('results').innerHTML='<div class="resultRow"><span>勇者</span><span>得分</span><span>击败</span><span>'+(coop?'攻击':'传送')+'</span><span>准确率</span></div>'+
-      s.players.map((p,i)=>'<div class="resultRow"><span style="color:'+LanArt.colors[i]+'">'+(coop?'':p.team?'B · ':'A · ')+safe(p.name)+'</span><span>'+p.score+'</span><span>'+p.kills+'</span><span>'+(coop?p.hit:p.sent)+'</span><span>'+p.accuracy+'%</span></div>').join('');
-    $('again').hidden=!session.host;
-    cue(win?'victory':'defeat')
-  }
-  function receive(next,code,ack){
-    if(!session||!next)return;
-    if(seq<=ack)pred=null;
-    const before=mine(view),now=mine(next);
-    if(next.phase==='play'&&view?.phase==='play'){
-      if(now.hit>before.hit)cue(Battle.styles[now.hero]?.kind||'slash');
-      else if(now.errors>before.errors)cue('miss');
-      if(now.hp<before.hp)cue('hurt')
-    }else if(next.phase==='play')cue('start');
-    roomCode=code;view=next;
-    if(busy){loading(false);$('status').textContent=''}
-    const phase=next.phase==='countdown'?'play':next.phase;
-    show(phase);
-    $('connection').textContent=phase==='lobby'?'组队大厅':next.mode==='pk'?'1V1':next.mode==='duo'?'2V2':'双人守护';
-    if(phase==='lobby')lobby(next);
-    else if(phase==='end')results(next);
-    else renderBattle(next)
-  }
-  function draw(ms){
-    requestAnimationFrame(draw);
-    if(document.hidden||screen==='home'||ms-lastFrame<(screen==='play'?16:40)||screen==='end'||screen==='lobby'&&session?.host)return;
-    lastFrame=ms;
-    const canvas=$(screen==='home'?'scene':screen==='lobby'?'camp':'field');
-    LanArt.draw(canvas,bg,view,view?.self,ms/1000,quiet)
-  }
-  addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat||$('confirm').open)return;
-    if(e.key==='Escape'){e.preventDefault();if(session)quit();else home(false);return}
-    if(e.target.matches?.('input,select')||busy)return;
-    const key=e.key.length===1?e.key.toLowerCase():e.key;
-    if(screen==='play'){
-      if(/^(?:[a-z]|Backspace|Enter)$/.test(key)){e.preventDefault();commandKey(key)}
-      return
-    }
-    if(screen==='home'&&/^[123]$/.test(key))return document.querySelectorAll('[data-mode]')[+key-1].click();
-    const controls=screen==='home'?{chuangjian:'open',jiaru:guest?'open':'switch',kaifang:'switch'}:screen==='lobby'?{kaishi:'start',zhunbei:'ready',fuzhi:'copy'}:{zailai:'again',fanhui:'exitResult'};
-    if(!/^[a-z]$/.test(key))return;
-    command=(command+key).slice(-16);
-    for(const [word,id] of Object.entries(controls))if(command.endsWith(word)){
-      const b=$(id)||document.querySelector('[data-op="'+id+'"]');
-      if(b?.offsetWidth)b.click();command='';break
-    }
-  });
-  function readInvitation(){
-    const id=invitation(location.hash);
-    if(!session&&id){$('invite').value=gameURL(id);home(true)}
-  }
-  try{$('name').value=sessionStorage.getItem('pyh-name')||''}catch{}
-  $('download').href=site+'pinyin-hero-lan.zip';
-  if(local)$('installation').hidden=true;
-  $('installation').hidden=true;
-  addEventListener('hashchange',readInvitation);
-  addEventListener('pagehide',()=>{if(session)leave()});
-  home(false);readInvitation();makeKeyboard();requestAnimationFrame(draw);
-  return {get state(){return view},get screen(){return screen}}
-})();
-
-</script>
+<script>LanUI.start();</script>
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('../',location.href),version='543722ebf21348c79da6';
+  const base=new URL('../',location.href),version='89730f8fd14764c2ac3a';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;

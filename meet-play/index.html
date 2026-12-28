@@ -4494,7 +4494,7 @@ const Gallery=(()=>{
   }
   function poster(k,door){
     const hero=k==='hero',bomb=k==='bomb',index=keys.indexOf(k);
-    const more=hero?'':`<button class="explain" data-game="${k}" data-act="howGame" aria-label="${Locale.escape(Locale.label('how'))}">${icon('help')}</button>`;
+    const more=hero?'':`<button class="explain" data-game="${k}" data-act="howGame" aria-label="${Locale.escape(Locale.label(k)+' · '+(Locale.code.startsWith('zh')?'玩法':Locale.string(Locale.code,'how')))}">${icon('help')}</button>`;
     const head=`${cover(k)}<span class="cap">${icon('group')}${size(k)}</span>`;
     const localTable=k==='poker'&&document.documentElement.hasAttribute('data-arcade');
     const online=localTable?`<button class="primary" data-act="extraSolo" data-game="poker">${icon('play')}${t('practice')}</button>`:hero?`<a class="primary goHero" href="${Locale.escape(door)}" target="_blank" rel="noopener noreferrer">${t('heroOpen')} ${icon('external')}</a>`:
@@ -5058,7 +5058,13 @@ const btn=(act,label,cls='')=>`<button class="${cls}" data-act="${act}">${label}
 const round=(act,art,title)=>`<button class="round" data-act="${act}" aria-label="${title}" title="${title}">${icon(art)}</button>`;
 const linkToRoom=()=>root+'#'+selected+'='+session.code;
 const banner=(intro,sub)=>`<div class="intro"><h1>${intro}</h1><p>${sub}</p></div>`;
-const door=isLan?root+'/hero':(inArcade||isFile)?new URL('./hero.html',root).href:'https://luwenjieph-cyber.github.io/pinyin-hero-lan/';
+function pinyinDoor(){
+ if(isLan)return root+'/hero';
+ if(!inArcade&&!isFile)return 'https://luwenjieph-cyber.github.io/pinyin-hero-lan/';
+ const url=new URL('./hero.html',root);
+ url.searchParams.set('lang',Locale.code.startsWith('zh')?'zh':Locale.code==='es'?'es':'en');
+ return url.href;
+}
 function audioOn(){
   if(!sound)return;
   try{
@@ -5135,6 +5141,17 @@ function bar(mode){
     round('language','globe',attr('language'))+round('rules','help',attr(selected==='bomb'?'help':'how'))+
     round('sound',sound?'sound':'mute',attr(sound?'mute':'unmute'));
 }
+// Only game identifiers are stored. Never store a nickname, room code or invitation URL.
+function rememberGame(id){
+ try{
+  const key='wj.hub.recent.v1';
+  let list;
+  try{list=JSON.parse(localStorage.getItem(key))}catch{}
+  const previous=Array.isArray(list)?list.filter(s=>typeof s==='string'&&/^(?:[a-z-]+|party:[a-z]+)$/.test(s)&&s!==id):[];
+  localStorage.setItem(key,JSON.stringify([id,...previous].slice(0,3)));
+ }catch{}
+}
+let focusGame=sourceOptions.get('r');
 function home(){
   selected='bomb';GameUI.clear();
   session?.stop();session=null;state=null;drawKey=eventKey='';clearTimeout(fx);
@@ -5144,9 +5161,17 @@ function home(){
   app.innerHTML=`<section class="shelf">
     ${arcadeBack()}
     <div class="shelfHead">${banner(t('pick'),t('intro'))}${Gallery.filters()}</div>
-    ${Gallery.cards(door)}
+    ${Gallery.cards(pinyinDoor())}
     <div class="caption">${icon('qr')} ${isFile?t('preview'):t('caption')}</div>
     </section>`;
+  if(focusGame){
+    const target=Array.from(app.querySelectorAll('.artCard')).find(card=>card.dataset.kind===focusGame);
+    focusGame=null;
+    if(target){
+      target.scrollIntoView({block:'center',behavior:'instant'});
+      target.querySelector('.cardButtons .primary')?.focus({preventScroll:true});
+    }
+  }
 }
 function openQR(url,title,help){
   modal(title,`<div class="qr large">${roomQR(url)}</div><p>${help}</p><input readonly aria-label="${attr('inviteLink')}" value=""><div class="actions">${btn('copy',icon('copy')+t('copyLink'),'alt grow')}</div>`);
@@ -5357,6 +5382,7 @@ function fly(e){
 function render(v,relabel=false){
   state=v;if(!relabel)baseTime=performance.now();
   const mode=v.phase==='lobby'?'lobby':v.phase==='end'?'end':'game';
+  if(mode==='game'&&document.body.dataset.mode!=='game')rememberGame('party:'+selected);
   const key=[v.phase,v.round,v.event.id,v.people.map(p=>p.id+(p.ready?'r':'')).join(',')].join(':');
   if(key!==drawKey){
     drawKey=key;bar(mode);
@@ -5480,7 +5506,7 @@ else {
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('../',location.href),version='c11320ab248c09307922';
+  const base=new URL('../',location.href),version='6802631b65726342e279';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;

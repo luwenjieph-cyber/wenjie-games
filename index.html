@@ -233,6 +233,92 @@ header .switch{flex-wrap:nowrap;justify-self:end}
  .contact-line{gap:5px}
  .contact-line a[href^="mailto:"]::before{content:"·"}
 }
+/* Game actions keep the original posters at their full aspect ratio. */
+[hidden]{display:none!important}
+.solo-grid section{gap:0}
+@media(min-width:901px){.solo-grid section{justify-content:flex-start;align-self:stretch}.solo-grid .links{margin-top:auto}}
+.solo-grid p{min-height:0;margin-bottom:16px}
+.links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px;flex-wrap:nowrap}
+.play-link,.utility,.icon-btn,.recent-link,.action-title,.recent-head,.poster-actions,.extra-link{display:flex;align-items:center}
+.play-link{display:inline-flex;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;font-size:16px;line-height:24px;font-weight:700;background:var(--lime);color:#10141c;border-radius:12px;text-align:center}
+.play-link:hover{background:#d3ffaf;text-decoration:none}
+.play-link svg,.utility svg,.icon-btn svg,.extra-link svg,.recent-link svg,.recent-head svg{width:20px;height:20px;flex:none}
+.play-link svg{width:16px;height:16px}
+.utility{gap:4px;max-width:100%;width:100%;justify-content:flex-start}
+.how-link{font-size:14px;font-weight:600;line-height:20px;color:#dce5f4;overflow-wrap:anywhere;min-height:40px;display:inline-flex;align-items:center}
+.utility .how-link{margin-right:8px}
+.icon-btn{justify-content:center;min-width:40px;min-height:40px;flex:none;border-radius:10px;color:#dce5f4}
+.icon-btn:hover,.icon-btn:focus-visible{color:var(--lime);background:#ffffff10}
+.how-link:hover,.extra-link:hover,.extra-link:focus-visible{color:var(--lime)}
+#multiplayer{position:relative}
+#share-party{position:absolute;top:16px;right:16px;background:#10141cde;color:white;border:1px solid #ffffff38}
+#share-party:hover,#share-party:focus-visible{background:#10141c;color:var(--lime)}
+#recent{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;border-bottom:1px solid #323946;padding-block:20px}
+.recent-head{gap:8px}
+#recent-title{margin:0;font-size:16px;font-weight:600;letter-spacing:0;line-height:24px}
+.recent-head svg{color:var(--lime)}
+#recent-list{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recent-link{overflow-wrap:anywhere;max-width:100%;gap:8px;min-height:40px;line-height:20px;font-size:14px;font-weight:600;background:#1c2330;color:#eef2fa;padding:8px 12px;border-radius:10px}
+.recent-link:hover{background:#283144;text-decoration:none}
+.recent-link svg{width:13px;height:13px;color:var(--lime)}
+#clear-history{margin-left:auto;min-height:40px;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#clear-history:hover{color:#fff}
+#recent:not([hidden])+#single>.solo-heading{margin-top:24px}
+#gallery{width:min(94vw,560px);max-height:98dvh;overflow-y:auto;overscroll-behavior:contain}
+#gallery .stage{gap:8px;padding:4px}
+#art{max-width:100%;width:min(100%,calc((100dvh - 208px) * 2 / 3))}
+.rail{gap:8px}
+#caption{font-size:16px;line-height:24px;max-width:none;white-space:normal;overflow-wrap:anywhere}
+#poster-note{overflow-wrap:anywhere;margin:0;min-height:0;justify-self:start;font-size:14px;line-height:20px;color:#e4e8f0}
+.poster-actions{width:100%;gap:8px 16px;justify-content:space-between;margin-top:4px}
+.poster-actions .play-link{flex:1}
+.poster-actions .how-link{flex:none}
+#extras,#manual{width:min(400px,calc(100vw - 32px));padding:16px;border-radius:16px;color:#f6f8fc;background:#1c2330;max-height:90dvh;overflow:auto}
+.action-title{gap:12px;justify-content:space-between;margin-bottom:12px}
+.action-title h2{font-size:20px;margin:0;overflow-wrap:anywhere}
+.extra-link{gap:12px;padding:14px 8px;line-height:24px;border-top:1px solid #394358;font-weight:600}
+.extra-link span{overflow-wrap:anywhere}
+.extra-link small{margin-left:auto;white-space:nowrap}
+.extra-link:hover{text-decoration:none;background:#ffffff05}
+#manual-url{width:100%;font:inherit;color:#f1f5f9;border:1px solid #56627b;background:#10141c;padding:12px;border-radius:8px}
+#manual p{font-size:14px;line-height:20px;min-height:0;margin:0 0 12px}
+.notice{position:fixed;z-index:5;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;color:#10141c;background:var(--lime);box-shadow:0 8px 20px #0004;border-radius:10px;padding:10px 16px;font-size:14px;line-height:20px;font-weight:600;pointer-events:none}
+.notice:empty{display:none}
+@media(max-width:900px){
+ #recent{display:grid;grid-template-columns:1fr auto;gap:8px;padding-block:16px}
+ #recent-list{grid-column:1/-1;grid-row:2}
+ #clear-history{grid-column:2;grid-row:1}
+}
+@media(max-width:560px){
+ .solo-grid p{margin-bottom:12px}
+ .links{margin:0;gap:4px}
+ .play-link{min-height:42px;padding:8px 12px;font-size:14px;line-height:20px}
+ .links .play-link{width:100%;min-height:44px}
+ .utility{gap:0}
+ .utility .how-link{margin-right:auto}
+ .how-link{font-size:13px}
+ .poster-actions{gap:8px}
+ #share-party{top:10px;right:10px}
+ .recent-link{font-size:13px;padding:8px 10px}
+ #art{width:min(100%,calc((100dvh - 228px) * 2 / 3))}
+}
+@media(max-width:365px){
+ .utility .icon-btn{min-width:36px}
+ .utility .how-link{font-size:12px}
+ .poster-actions .how-link{max-width:32%;text-align:center}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #gallery{width:min(94vw,800px)}
+ #gallery .stage{grid-template-columns:auto minmax(0,1fr);align-content:center;gap:8px 20px}
+ #art{grid-column:1;grid-row:1/4;width:auto;height:min(89dvh,63vw)}
+ #gallery .rail{width:100%;align-self:end;gap:8px;flex-wrap:wrap}
+ #poster-note{align-self:center}
+ .poster-actions{flex-wrap:wrap;align-self:start}
+ .poster-actions .how-link{max-width:40%}
+}
+@media(max-height:525px) and (orientation:portrait){
+ #art{width:min(100%,calc(52dvh * 2 / 3))}
+}
 </style>
 <noscript data-nojs-posters><style>.party-art{content:url("./posters/meet-play.webp")}.solo-grid article:nth-child(1) .poster img{content:url("./previews/pinyin-hero-lan.webp")}.solo-grid article:nth-child(2) .poster img{content:url("./previews/in-plain-sight-play.webp")}.solo-grid article:nth-child(3) .poster img{content:url("./previews/last-line-play.webp")}.solo-grid article:nth-child(4) .poster img{content:url("./previews/mistwatch-play.webp")}.solo-grid article:nth-child(5) .poster img{content:url("./previews/fogbound-play.webp")}.solo-grid article:nth-child(6) .poster img{content:url("./previews/last-lift-play.webp")}.solo-grid article:nth-child(7) .poster img{content:url("./previews/echo-loop-play.webp")}</style></noscript>
 
@@ -244,37 +330,56 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 </a></div><div class="arcade-feedback">
   <span id="feedback-prompt">Ideas or suggestions? Let me know!</span>
   <div class="contact-line"><a class="contact-name" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/" title="About Wenjie">Wenjie</a><a href="mailto:luwenjie.nz@gmail.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>luwenjie.nz@gmail.com</a></div>
-</div><label class="switch"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="pageLang" aria-label="网页语言 / Language"></select></label></header>
+</div><label class="switch"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="pageLang" aria-label="Page language"><option value="en">English</option></select></label></header>
 <main>
 <div class="zone" id="multiplayer" role="region" aria-labelledby="multi-label">
   <a class="party-entry" id="partyLink" href="./meet-play/index.html">
     <img class="party-art" width="1000" height="400" src="data:image/webp;base64,UklGRjoCAABXRUJQVlA4IC4CAAAQCwCdASo4ABYAPu1kqk+ppSOiLBqrMTAdiWwAnTKEgbSJ6k1/wyPuPzuOmebzD/m5pMaWXEau1uH3pE4Kdr2bqlGg1wpg7+6vsCdg64i5O14p2W07KbjeUHy59dvwDPcAAP78qItCTT/WrI4MN31yiAYMAwMBfbCn9kHfBbKeCitSZDzbMoKKXglTDs2qwJOAOHSd02O66RK3HWYJiXBAeD2eeuGGmpAETpqNRtvuITD7cwPtW+ehLF8UPhd2TtbJFMs+lpDV4184wkwcnJxq+TWs6A+BYdFEcJlLJwnv/h3kL/kkX2ZspeicXZiGf0eXxdqki/4Re346N6/E4hU0jULrhkZa1N2iQcYwoytw1/o/ub9VArmy03FEKyqaHS4FJgvFgna7hi/9K1zFlOIur5jhDIlWgcVrrEOu50DymlQ5h3vRFgDJiy+CfZczqlS+3rjudYoKudWDA0HvPGrGg3MCtQTAk5ZFJOrITaWWvIPKvRuTzjSu7I6aecd6zZ9C//qwZ5E1c8n4MknfvAw1DrUxI2jTzgCwgjnn9e4cLBYtFN4QPMfeAL/DqdAqjOlDFH0HjirxcY5xyCYvfcMC1JDm3QcbMFdggi2RXNzO3CWqE83QV/4kjU3PCm5eWhzMftdyJR84wkDEFxmT5yNTJGH1Kuq0MlQ3FiAIguOwH7H0p5jrSiy7g/F+rRIh0p8qhFvOPNZVzjlHMX2irwvGBCtLrIsxnQnmHkbAAAA=" decoding="async" fetchpriority="high" alt="">
     <div class="party-copy">
-      <div class="party-meta"><span><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><path d="M1.8 20v-1a6.2 6.2 0 0 1 12.4 0v1M15 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 5 6"/></svg><span id="multi-label">联机游戏</span></span><span class="capacity">2–10 人</span></div>
+      <div class="party-meta"><span><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><path d="M1.8 20v-1a6.2 6.2 0 0 1 12.4 0v1M15 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 5 6"/></svg><span id="multi-label">Multiplayer</span></span><span class="capacity">2–10 players</span></div>
       <h2 class="party-title" lang="en">Bump<span>Bo</span></h2>
-      <p class="party-intro">选好游戏，朋友扫码进房，人齐就开玩。</p>
-      <span class="party-cta"><span id="partyAction">进入派对</span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+      <p class="party-intro">Choose a game and let friends scan your room code to join.</p>
+      <span class="party-cta"><span id="partyAction">Enter party</span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
     </div>
   </a>
+  <button id="share-party" class="icon-btn" type="button" aria-label="Copy BumpBo link"></button>
+</div>
+<div id="recent" role="region" aria-labelledby="recent-title" hidden>
+ <div class="recent-head"><h2 id="recent-title"></h2></div>
+ <div id="recent-list"></div><button id="clear-history" type="button"></button>
 </div>
 <div class="zone" id="single" role="region" aria-labelledby="single-label">
 <div class="solo-heading">
-  <h2 class="solo-title"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="single-label">单机游戏</span><span class="number">7</span></h2>
-  <div class="controls"><label for="gameLang">单机语言</label> <select id="gameLang"><option value="zh">简体中文</option><option value="en">English</option><option value="es">Español</option></select></div>
+  <h2 class="solo-title"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="single-label">Single player</span><span class="number">7</span></h2>
+  <div class="controls"><label for="gameLang">Game language</label> <select id="gameLang"><option value="zh">简体中文</option><option value="en" selected>English</option><option value="es">Español</option></select></div>
 </div>
 <div class="solo-grid">
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" ><img width="320" height="480" decoding="async" data-original="posters/pinyin-hero-lan.webp" src="data:image/webp;base64,UklGRpIBAABXRUJQVlA4IIYBAACQCACdASoYACQAPulgqE4pJSOiKqwBIB0JbACdMoMcfaVb29QGFX6YBvO6/mHFyzdL60MHHHEgSiTC5AFFcRa4LJA6tUt2a6hUuwwV4AD+8N+dj0FN9UiCSQkfznRC0PrXjH19nGoZe/XHixteVDXyGUGI880/SG61Ss4ogc8Ur3DSNtQEKB6j0hJM+LkClB7VzuezOZV3GfYJODTHGElEiSCoC8y+Twc7P6kS5FnvQSiM65A0P0zEkymBnBH8DnDHiVJB08U14fgKPrgiO5eLf90aRHD+zn8JxXPFP91QXDMUWyCKdZneQ27kHuCH0GV4PT/Gr5U7JUTZKxGcnGcpgExd7XUWZr3xvxQM2PrjUte4+JlAOVGWuRvXCDEAPXY588wMc51c1U15CL4Zc0CID15vQCfqB7dM8o6HpTPzUUswPzSAvEYQusIEd0mfMAbX93RVAJwmmTLHGhelqhHG5dRPmm3B/c5wkzE3H8BxeV3M2jZ9Mh8KzdeeMPfT65p96WJ7AAA=" alt=""></picture></button><section><small>01 / 拼音冒险</small><h2>拼音勇者</h2><p>一边练拼音，一边击退怪物。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/pinyin-hero-lan/play/" aria-label="试玩拼音勇者"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/pinyin-hero-lan"><small>GitHub ↗</small></a></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" ><img width="320" height="480" decoding="async" data-original="posters/in-plain-sight-play.webp" src="data:image/webp;base64,UklGRp4BAABXRUJQVlA4IJIBAAAwCACdASoYACQAPulgqk2pJSQiKqwBIB0JbACdM21G/toOgVucszSUs2hcddAylISV/qycUCTSI9Wonrc5kyHnbfhvrZ5axVWgAAD+4HvOSAyjbhFn9nV0a3aCtik2CrNqX5k24lMyAVYVHjYX3DroewAApVD9KFI9+Iv2AZxUiJ/6xpxVM14PKqt36QyTKoSMS5LZyss15YCa+fvITfJGLdsZ7ylW7gPg/mYy5oSnBktNna2t7nSuQExYyHDRZjQ0KkN2eAZEbpLwIBr0VqycUXM/0chtJ+6psSiRR5dk7zvMgqry8mUrn/6vckfcYbF0OFDjJnjnGm5YtnLSLkWR+E5aaQDtI7BSI4RbQ2xeeRpSyEwKA1TP/VTgpYwTb9ljt2DQg29Ml6Xm0HQZoO9PCb03C6lGsGYo3uC0BoN75kGDbZSGM9rHwCJAZ5odIwBYuFAc5mbLuGlkvogOfRrpqROzTWeIni00DGFZ3EKvkRtYrQXpCPs7cZJYhmc3BMm6nkmkhEkxK5epOh2aQ6wYoAA=" alt=""></picture></button><section><small>02 / 摄影叙事</small><h2>众目之下</h2><p>用镜头改变街头故事。含暴力及血腥画面。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/in-plain-sight-play/" aria-label="试玩众目之下"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/in-plain-sight-play"><small>GitHub ↗</small></a></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/last-line-play.avif"><img width="320" height="480" decoding="async" data-original="posters/last-line-play.webp" src="data:image/webp;base64,UklGRo4BAABXRUJQVlA4IIIBAADwBwCdASoYACQAPuleqU4pJKOiKqwBIB0JbACdMoR/B+W+BbVxgVrMtLTWs5BX/xb3gf8+si3CWxpN5+Y34FeAKY+KnF8fegAA8sS+EySCPeuSTiRdgkt1kzeJBoKPfZp1VaxgMo2VmVA8JCM6E35+eixnxlTXqQJ0Y1Q+/+LWwfJBjYMw1pyNEFO0KFWQNM5XXl0xjkvZ74Agm3ZxzbN6NmfyKqJ0opK3/xH2M8w6l4+Pin3+/DMFWTtnlNxJ/gNugwoQUCEAjHd2aLgCdFEZHNeclamboJZXjrrDJmiGdykOF3kSTZv6uINExXJVB8GzOXIE1gZ+EIpEHIgIAwwGOmgwYgwzifsMCMbh9egBWJaITPf0BKLpi5T5E8/KLErKkyzUE8xES4mC5ZnTG4OtmmkS5SV594yt+aDWI6G6nrcBD3v6i/xGaufxJ8UWMVo9Jsa3IXsbm6mOqwqWWTdwTvPPq3noX5D+X0OKD3iPSNCeHE3VnEsIMpiQIRs9u+gAAA==" data-src="./previews/last-line-play.webp" alt=""></picture></button><section><small>03 / 生存挑战</small><h2>末班突围</h2><p>带队穿越旧城，挑战无尽生存。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/last-line-play/" aria-label="试玩末班突围"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/last-line-play"><small>GitHub ↗</small></a></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/mistwatch-play.avif"><img width="320" height="480" decoding="async" data-original="posters/mistwatch-play.webp" src="data:image/webp;base64,UklGRngBAABXRUJQVlA4IGwBAACQCACdASoYACQAPulgqk2pJaQiKqwBIB0JbACdMsWoFnMPCuViwA0wzQIVld2FqRhlcLCJyDC0z7FhceMgpnTCDBXJz2CAsi3hf7YdsAD+pW5F86OTwbYeQLrWALYLpBAc33+W+pMZxf5mfcWE/8uCQRRHC6jV8dzzPmK6dWPokl3bvH2l4iEwqflqL2JM0wTuCm557kKDG6fvzAqjyAj9mgNRhGuZpeP3evnTY2wajehXed7wdJzFLyHVXvZvwSqwj1osSANe+9MHqexZf/XJPKKQi7VgmG2tI8BJfF+qMq6ZaYeLBPWdJTgxBk5AdudpjEQDkBpNVAH4qaRP0GGXlCAjMcGuJAvAVGvK2PP4dsFV9xmb8WRJ4edp+CgBBptspRyFmkALW6k+lCGD6wb3P2obOY3SLbgDnHPOT0WpMC4TBxk8TTSWr3QZo/2uhDFNlx0m58+2TGkYSGKpfp9zKSDTHFEXjtjsecAA" data-src="./previews/mistwatch-play.webp" alt=""></picture></button><section><small>04 / 策略塔防</small><h2>雾境守望</h2><p>布阵抵御十二波进攻。建议横屏。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/mistwatch-play/" aria-label="试玩雾境守望"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/mistwatch-play"><small>GitHub ↗</small></a></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/fogbound-play.avif"><img width="320" height="480" decoding="async" data-original="posters/fogbound-play.webp" src="data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAAAwBgCdASoYACQAPulkqk2pJaQiKqwBIB0JZACuHBabSjim/EslPewae/+VlxkrzuCe0V7L4nme2akAAP7u1wjnJc/YehC/uCQmNmTaHKpkbjSaxZRC28KdccxNXmPeeRCDAdVkh5lD5FjiXKCpJykqkSoFpqD0yPp7JWrkFpMWRRE8F2VnFF2UEeohFJsCa5QAPERdUxwQRN5UD89tsMyOqj4uloxyo+Tl4VNlmgCa1o/lZrkIwlkcTJWkcYzaqZgzas+Ptv4KGOEUgqZuD+ha0UiCyP4HBzyqqoL1EOYAi0afZClewv1rqRw0/rrrq3dPrFsHgccb3+AAAAA=" data-src="./previews/fogbound-play.webp" alt=""></picture></button><section><small>05 / 惊悚抉择</small><h2>雾港夜渡</h2><p>六十人候船，只有二十四张床。含惊吓音效。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/fogbound-play/" aria-label="试玩雾港夜渡"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/fogbound-play"><small>GitHub ↗</small></a></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/last-lift-play.avif"><img width="320" height="480" decoding="async" data-original="posters/last-lift-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgqk2pJaQiKqwBIB0JYwCsABZzyj7PSF/39YFNQ/YvRq+yu8UYn6YCDl88OmAAAP7yqbYb+NvauSr/ypGUSCbzF1cSK/gj0mCFNg/6wzITB8kRIVjzHKEe8u17qAwM+Xgd+tS/bcnByklwZIZjEi7Q2xkv4xNirUdHpfVp4HB5VUS1SiPnMKNKbsBhxbapPXRpYHCmFfR6PafMO/yt8n0ceWfWvn8wJRzQeeYZ3QHS+aTrEkONKbDAGmKOj+sYAAA=" data-src="./previews/last-lift-play.webp" alt=""></picture></button><section><small>06 / 电梯救援</small><h2>末班电梯</h2><p>看清走廊里的来客，把握关门时机。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/last-lift-play/" aria-label="试玩末班电梯"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/last-lift-play"><small>GitHub ↗</small></a></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/echo-loop-play.avif"><img width="320" height="480" decoding="async" data-original="posters/echo-loop-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgq0+pJSOiKrgMASAdCWUAvdGM0E6ULXEG+quXGvz3IM12YJ54q+LnmshrYXaAAP7xgY2nMgnoKxhbpAbyEtNLlQenBzaqf3jo1SgTCgpKpQ+X5AIbh0TuvZZoJtUiii0mPLDch1ju12rH9ZRDxn7/EfmasQx/gILgsR+t7tVEPwZVrEJ9NmHwKG1Hr2qHcLHoPkgReGXtAG0C7D+iJlgl6wZBaHZKAnEvv7H0XRhx5wphQezI1uWY8A251QAAAAA=" data-src="./previews/echo-loop-play.webp" alt=""></picture></button><section><small>07 / 悬疑互动</small><h2>第二声敲门</h2><p>回声第一章。戴上耳机，听门外的动静。</p><div class="links"><a href="https://luwenjieph-cyber.github.io/echo-loop-play/" aria-label="试玩第二声敲门"><b>开始试玩 ▶</b></a><a href="https://github.com/luwenjieph-cyber/echo-loop-play"><small>GitHub ↗</small></a></div></section></article></div></div></main><aside>无需安装，点击即可进入。部分游戏首次加载需要一点时间。浏览器返回可重新选游戏。</aside><footer><span id="arcade-footer">Online Arcade</span> <a href="https://github.com/luwenjieph-cyber/wenjie-games">GitHub ↗</a></footer>
-<dialog id="gallery" aria-labelledby="caption"><div class="stage"><img id="art" alt=""><div class="rail"><span id="caption" aria-live="polite"></span><div class="tools"><button type="button" id="back">←</button><button type="button" id="next">→</button><button type="button" id="close">×</button></div></div></div></dialog>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" ><img width="320" height="480" decoding="async" data-original="posters/pinyin-hero-lan.webp" src="data:image/webp;base64,UklGRpIBAABXRUJQVlA4IIYBAACQCACdASoYACQAPulgqE4pJSOiKqwBIB0JbACdMoMcfaVb29QGFX6YBvO6/mHFyzdL60MHHHEgSiTC5AFFcRa4LJA6tUt2a6hUuwwV4AD+8N+dj0FN9UiCSQkfznRC0PrXjH19nGoZe/XHixteVDXyGUGI880/SG61Ss4ogc8Ur3DSNtQEKB6j0hJM+LkClB7VzuezOZV3GfYJODTHGElEiSCoC8y+Twc7P6kS5FnvQSiM65A0P0zEkymBnBH8DnDHiVJB08U14fgKPrgiO5eLf90aRHD+zn8JxXPFP91QXDMUWyCKdZneQ27kHuCH0GV4PT/Gr5U7JUTZKxGcnGcpgExd7XUWZr3xvxQM2PrjUte4+JlAOVGWuRvXCDEAPXY588wMc51c1U15CL4Zc0CID15vQCfqB7dM8o6HpTPzUUswPzSAvEYQusIEd0mfMAbX93RVAJwmmTLHGhelqhHG5dRPmm3B/c5wkzE3H8BxeV3M2jZ9Mh8KzdeeMPfT65p96WJ7AAA=" alt=""></picture></button><section><small>01 / Word adventure</small><h2>Pinyin Hero</h2><p>Type pinyin to fight off monsters.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/pinyin-hero-lan"><a class="play-link" href="https://luwenjieph-cyber.github.io/pinyin-hero-lan/play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/pinyin-hero-lan/play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" ><img width="320" height="480" decoding="async" data-original="posters/in-plain-sight-play.webp" src="data:image/webp;base64,UklGRp4BAABXRUJQVlA4IJIBAAAwCACdASoYACQAPulgqk2pJSQiKqwBIB0JbACdM21G/toOgVucszSUs2hcddAylISV/qycUCTSI9Wonrc5kyHnbfhvrZ5axVWgAAD+4HvOSAyjbhFn9nV0a3aCtik2CrNqX5k24lMyAVYVHjYX3DroewAApVD9KFI9+Iv2AZxUiJ/6xpxVM14PKqt36QyTKoSMS5LZyss15YCa+fvITfJGLdsZ7ylW7gPg/mYy5oSnBktNna2t7nSuQExYyHDRZjQ0KkN2eAZEbpLwIBr0VqycUXM/0chtJ+6psSiRR5dk7zvMgqry8mUrn/6vckfcYbF0OFDjJnjnGm5YtnLSLkWR+E5aaQDtI7BSI4RbQ2xeeRpSyEwKA1TP/VTgpYwTb9ljt2DQg29Ml6Xm0HQZoO9PCb03C6lGsGYo3uC0BoN75kGDbZSGM9rHwCJAZ5odIwBYuFAc5mbLuGlkvogOfRrpqROzTWeIni00DGFZ3EKvkRtYrQXpCPs7cZJYhmc3BMm6nkmkhEkxK5epOh2aQ6wYoAA=" alt=""></picture></button><section><small>02 / Photo story</small><h2>In Plain Sight</h2><p>Your camera changes the street. Contains violence and gore.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/in-plain-sight-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/in-plain-sight-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/in-plain-sight-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/last-line-play.avif"><img width="320" height="480" decoding="async" data-original="posters/last-line-play.webp" src="data:image/webp;base64,UklGRo4BAABXRUJQVlA4IIIBAADwBwCdASoYACQAPuleqU4pJKOiKqwBIB0JbACdMoR/B+W+BbVxgVrMtLTWs5BX/xb3gf8+si3CWxpN5+Y34FeAKY+KnF8fegAA8sS+EySCPeuSTiRdgkt1kzeJBoKPfZp1VaxgMo2VmVA8JCM6E35+eixnxlTXqQJ0Y1Q+/+LWwfJBjYMw1pyNEFO0KFWQNM5XXl0xjkvZ74Agm3ZxzbN6NmfyKqJ0opK3/xH2M8w6l4+Pin3+/DMFWTtnlNxJ/gNugwoQUCEAjHd2aLgCdFEZHNeclamboJZXjrrDJmiGdykOF3kSTZv6uINExXJVB8GzOXIE1gZ+EIpEHIgIAwwGOmgwYgwzifsMCMbh9egBWJaITPf0BKLpi5T5E8/KLErKkyzUE8xES4mC5ZnTG4OtmmkS5SV594yt+aDWI6G6nrcBD3v6i/xGaufxJ8UWMVo9Jsa3IXsbm6mOqwqWWTdwTvPPq3noX5D+X0OKD3iPSNCeHE3VnEsIMpiQIRs9u+gAAA==" data-src="./previews/last-line-play.webp" alt=""></picture></button><section><small>03 / Survival</small><h2>Last Line</h2><p>Lead a squad through the old town and survive as long as you can.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/last-line-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/last-line-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/last-line-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/mistwatch-play.avif"><img width="320" height="480" decoding="async" data-original="posters/mistwatch-play.webp" src="data:image/webp;base64,UklGRngBAABXRUJQVlA4IGwBAACQCACdASoYACQAPulgqk2pJaQiKqwBIB0JbACdMsWoFnMPCuViwA0wzQIVld2FqRhlcLCJyDC0z7FhceMgpnTCDBXJz2CAsi3hf7YdsAD+pW5F86OTwbYeQLrWALYLpBAc33+W+pMZxf5mfcWE/8uCQRRHC6jV8dzzPmK6dWPokl3bvH2l4iEwqflqL2JM0wTuCm557kKDG6fvzAqjyAj9mgNRhGuZpeP3evnTY2wajehXed7wdJzFLyHVXvZvwSqwj1osSANe+9MHqexZf/XJPKKQi7VgmG2tI8BJfF+qMq6ZaYeLBPWdJTgxBk5AdudpjEQDkBpNVAH4qaRP0GGXlCAjMcGuJAvAVGvK2PP4dsFV9xmb8WRJ4edp+CgBBptspRyFmkALW6k+lCGD6wb3P2obOY3SLbgDnHPOT0WpMC4TBxk8TTSWr3QZo/2uhDFNlx0m58+2TGkYSGKpfp9zKSDTHFEXjtjsecAA" data-src="./previews/mistwatch-play.webp" alt=""></picture></button><section><small>04 / Tower defense</small><h2>Mistwatch</h2><p>Hold off 12 waves. Play in landscape for a wider view.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/mistwatch-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/mistwatch-play/game.html?lang=en&amp;v=R26">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/mistwatch-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/fogbound-play.avif"><img width="320" height="480" decoding="async" data-original="posters/fogbound-play.webp" src="data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAAAwBgCdASoYACQAPulkqk2pJaQiKqwBIB0JZACuHBabSjim/EslPewae/+VlxkrzuCe0V7L4nme2akAAP7u1wjnJc/YehC/uCQmNmTaHKpkbjSaxZRC28KdccxNXmPeeRCDAdVkh5lD5FjiXKCpJykqkSoFpqD0yPp7JWrkFpMWRRE8F2VnFF2UEeohFJsCa5QAPERdUxwQRN5UD89tsMyOqj4uloxyo+Tl4VNlmgCa1o/lZrkIwlkcTJWkcYzaqZgzas+Ptv4KGOEUgqZuD+ha0UiCyP4HBzyqqoL1EOYAi0afZClewv1rqRw0/rrrq3dPrFsHgccb3+AAAAA=" data-src="./previews/fogbound-play.webp" alt=""></picture></button><section><small>05 / Horror</small><h2>Fogbound Ferry</h2><p>Sixty passengers, only 24 bunks. Includes sudden sounds.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/fogbound-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/fogbound-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/fogbound-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/last-lift-play.avif"><img width="320" height="480" decoding="async" data-original="posters/last-lift-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgqk2pJaQiKqwBIB0JYwCsABZzyj7PSF/39YFNQ/YvRq+yu8UYn6YCDl88OmAAAP7yqbYb+NvauSr/ypGUSCbzF1cSK/gj0mCFNg/6wzITB8kRIVjzHKEe8u17qAwM+Xgd+tS/bcnByklwZIZjEi7Q2xkv4xNirUdHpfVp4HB5VUS1SiPnMKNKbsBhxbapPXRpYHCmFfR6PafMO/yt8n0ceWfWvn8wJRzQeeYZ3QHS+aTrEkONKbDAGmKOj+sYAAA=" data-src="./previews/last-lift-play.webp" alt=""></picture></button><section><small>06 / Rescue</small><h2>The Last Lift</h2><p>Watch the hallway and decide when to close the doors.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/last-lift-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/last-lift-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/last-lift-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/echo-loop-play.avif"><img width="320" height="480" decoding="async" data-original="posters/echo-loop-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgq0+pJSOiKrgMASAdCWUAvdGM0E6ULXEG+quXGvz3IM12YJ54q+LnmshrYXaAAP7xgY2nMgnoKxhbpAbyEtNLlQenBzaqf3jo1SgTCgpKpQ+X5AIbh0TuvZZoJtUiii0mPLDch1ju12rH9ZRDxn7/EfmasQx/gILgsR+t7tVEPwZVrEJ9NmHwKG1Hr2qHcLHoPkgReGXtAG0C7D+iJlgl6wZBaHZKAnEvv7H0XRhx5wphQezI1uWY8A251QAAAAA=" data-src="./previews/echo-loop-play.webp" alt=""></picture></button><section><small>07 / Mystery</small><h2>The Second Knock</h2><p>Echo, chapter one. Put on headphones and listen at the door.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/echo-loop-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/echo-loop-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/echo-loop-play/?lang=en&amp;game=en">How to play</a></div></div></section></article></div></div></main><aside>No installation needed. Choose Play now to start, or How to play for instructions.</aside><footer><span id="arcade-footer">Online Arcade</span> <a href="https://github.com/luwenjieph-cyber/wenjie-games">GitHub ↗</a></footer>
+<dialog id="gallery" aria-labelledby="caption"><div class="stage"><img id="art" alt=""><div class="rail"><span id="caption" aria-live="polite"></span><div class="tools"><button type="button" id="back">←</button><button type="button" id="next">→</button><button type="button" id="close">×</button></div></div>
+<p id="poster-note"></p>
+<div class="poster-actions"><a id="poster-play"></a><a id="poster-how"></a><button type="button" class="icon-btn" id="poster-share"></button></div>
+<div id="gallery-notice" class="notice" role="status"></div>
+</div></dialog>
+<dialog id="extras" aria-labelledby="extra-title">
+ <div class="action-title"><h2 id="extra-title"></h2><button class="icon-btn" type="button" data-close></button></div>
+ <a id="source-link" class="extra-link" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a>
+ <a id="zip-link" class="extra-link" download><span></span><small></small></a>
+</dialog>
+<dialog id="manual" aria-labelledby="manual-title">
+ <div class="action-title"><h2 id="manual-title"></h2><button class="icon-btn" type="button" data-close></button></div>
+ <p id="manual-help"></p><input type="text" readonly id="manual-url" aria-labelledby="manual-title" aria-describedby="manual-help">
+</dialog>
+<div id="notice" class="notice" role="status"></div>
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('./',location.href),version='0f962872437edcf72975';
+  const base=new URL('./',location.href),version='8d4195c438b8b0aa48aa';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
@@ -445,6 +550,7 @@ if('IntersectionObserver' in window){
 gallery.addEventListener('close',()=>{artRequest++;art.removeAttribute('src')});
 function selectPoster(index){
  at=(index+posters.length)%posters.length;
+ posterActions();
  const img=posters[at].querySelector('img');
  loadPosterPreview(img);
  const serial=++artRequest;
@@ -472,10 +578,9 @@ art.addEventListener('touchend',e=>{
  if(Math.abs(delta)>48)selectPoster(at+(delta<0?1:-1));
 },{passive:true});
 
-const downloadLabels={'zh':'下载试玩包','zh-Hant':'下載試玩包',en:'Download preview',es:'Descargar demo',fr:'Télécharger la démo',de:'Demo laden',ja:'体験版をダウンロード',ko:'체험판 다운로드',pt:'Baixar demo'};
-const previewLabels={"zh": "游戏介绍", "zh-Hant": "遊戲介紹", "en": "Game preview", "es": "Ver juego", "ja": "ゲーム紹介", "ko": "게임 소개", "fr": "Découvrir", "de": "Spiel ansehen", "pt": "Ver jogo"};
 const copy={"zh": [["zh", "简体中文", "线上游戏厅", "开始试玩", "游戏语言", "无需安装。选择游戏查看玩法，然后点击开始游戏，首次加载可能需要一点时间。"], ["拼音勇者", "拼音冒险", "一边练拼音，一边击退怪物。"], ["众目之下", "摄影叙事", "用镜头改变街头故事。含暴力及血腥画面。"], ["末班突围", "生存挑战", "带队穿越旧城，挑战无尽生存。"], ["雾境守望", "策略塔防", "布阵抵御十二波进攻，建议横屏游玩。"], ["雾港夜渡", "惊悚抉择", "六十人候船，只有二十四张床。含惊吓音效。"], ["末班电梯", "电梯救援", "看清走廊里的来客，把握关门时机。"], ["第二声敲门", "悬疑互动", "回声第一章。戴上耳机，听门外的动静。"]], "zh-Hant": [["zh-Hant", "繁體中文", "線上遊戲廳", "開始試玩", "遊戲語言", "免安裝，點選即可遊玩。首次載入可能需要一點時間。"], ["拼音勇者", "拼音冒險", "一邊練拼音，一邊擊退怪物。"], ["眾目之下", "攝影敘事", "用鏡頭改變街頭故事。含暴力及血腥畫面。"], ["末班突圍", "生存挑戰", "帶隊穿越舊城，挑戰無盡生存。"], ["霧境守望", "策略塔防", "佈陣抵禦十二波進攻，建議橫向遊玩。"], ["霧港夜渡", "驚悚抉擇", "六十人候船，只有二十四張床。含驚嚇音效。"], ["末班電梯", "電梯救援", "看清走廊裡的來客，把握關門時機。"], ["第二聲敲門", "懸疑互動", "回聲第一章。戴上耳機，聽門外的動靜。"]], "en": [["en", "English", "Online Arcade", "Play", "Game language", "No installation needed. The first load may take a moment."], ["Pinyin Hero", "Word adventure", "Type pinyin to fight off monsters."], ["In Plain Sight", "Photo story", "Your camera changes the street. Contains violence and gore."], ["Last Line", "Survival", "Lead a squad through the old town and survive as long as you can."], ["Mistwatch", "Tower defense", "Hold off 12 waves. Play in landscape for a wider view."], ["Fogbound Ferry", "Horror", "Sixty passengers, only 24 bunks. Includes sudden sounds."], ["The Last Lift", "Rescue", "Watch the hallway and decide when to close the doors."], ["The Second Knock", "Mystery", "Echo, chapter one. Put on headphones and listen at the door."]], "es": [["es", "Español", "Sala de juegos en línea", "Jugar", "Idioma del juego", "Juega sin instalar nada. La primera carga puede tardar un poco."], ["Héroe del pinyin", "Aventura de palabras", "Escribe en pinyin para derrotar monstruos."], ["A plena vista", "Relato fotográfico", "Tu cámara cambia la calle. Contiene violencia y sangre."], ["Última defensa", "Supervivencia", "Guía al equipo por el casco antiguo y resiste todo lo que puedas."], ["Guardia de la niebla", "Defensa de torres", "Resiste 12 oleadas. Se recomienda jugar en horizontal."], ["Ferri en la niebla", "Terror", "Sesenta pasajeros y solo 24 literas. Incluye sonidos repentinos."], ["El último ascensor", "Rescate", "Observa el pasillo y decide cuándo cerrar las puertas."], ["El segundo golpe", "Misterio", "Eco, capítulo uno. Ponte los auriculares y escucha tras la puerta."]], "ja": [["ja", "日本語", "オンラインゲームセンター", "遊ぶ", "ゲームの言語", "インストール不要。初回の読み込みに少し時間がかかる場合があります。"], ["ピンイン勇者", "言葉の冒険", "ピンインを入力してモンスターを倒そう。"], ["衆目の中で", "写真と物語", "カメラで街の運命が変わる。暴力・流血表現あり。"], ["最後の突破", "サバイバル", "仲間を率いて旧市街で生き延びよう。"], ["霧の守り手", "タワーディフェンス", "全12波の攻撃を防ごう。横画面推奨。"], ["霧の渡し船", "ホラー", "乗客60人にベッドは24台。突然の効果音あり。"], ["最終エレベーター", "救助", "廊下を見極め、扉を閉じるタイミングを決めよう。"], ["二度目のノック", "ミステリー", "エコー第1章。ヘッドホンでドアの外の音を聞こう。"]], "ko": [["ko", "한국어", "온라인 오락실", "플레이", "게임 언어", "설치 없이 플레이하세요. 첫 로딩에는 시간이 걸릴 수 있습니다."], ["병음 용사", "단어 모험", "병음을 입력해 몬스터를 물리치세요."], ["모두의 시선", "사진 이야기", "카메라로 거리의 이야기를 바꾸세요. 폭력과 유혈 장면이 있습니다."], ["최후의 돌파", "생존", "팀을 이끌고 구시가지에서 최대한 오래 살아남으세요."], ["안개 수비대", "타워 디펜스", "12차례의 공격을 막으세요. 가로 화면을 권장합니다."], ["안개 속 나룻배", "공포", "승객은 60명, 침대는 24개. 갑작스러운 효과음이 있습니다."], ["마지막 엘리베이터", "구조", "복도를 살피고 문을 닫을 때를 결정하세요."], ["두 번째 노크", "미스터리", "에코 1장. 헤드폰으로 문밖의 소리를 들어보세요."]], "fr": [["fr", "Français", "Salle de jeux en ligne", "Jouer", "Langue du jeu", "Aucune installation requise. Le premier chargement peut prendre un moment."], ["Héros du pinyin", "Jeu de lettres", "Tapez en pinyin pour repousser les monstres."], ["Sous les regards", "Récit photo", "Vos photos changent la rue. Violence et scènes sanglantes."], ["Dernière ligne", "Survie", "Guidez votre équipe dans la vieille ville et tenez le plus longtemps possible."], ["Garde des brumes", "Défense", "Repoussez 12 vagues. Mode paysage conseillé."], ["Le ferry des brumes", "Horreur", "60 passagers pour 24 couchettes. Sons soudains."], ["Le dernier ascenseur", "Sauvetage", "Surveillez le couloir et choisissez quand fermer les portes."], ["Le deuxième coup", "Mystère", "Écho, chapitre 1. Mettez un casque et écoutez derrière la porte."]], "de": [["de", "Deutsch", "Online-Spielhalle", "Spielen", "Spielsprache", "Keine Installation nötig. Der erste Ladevorgang kann etwas dauern."], ["Pinyin-Held", "Wortabenteuer", "Tippe Pinyin, um Monster zu besiegen."], ["Vor aller Augen", "Fotostory", "Deine Kamera verändert die Straße. Enthält Gewalt und Blut."], ["Letzte Front", "Überleben", "Führe dein Team durch die Altstadt und halte so lange wie möglich durch."], ["Nebelwacht", "Turmverteidigung", "Wehre 12 Wellen ab. Querformat empfohlen."], ["Nebelfähre", "Horror", "60 Fahrgäste, nur 24 Kojen. Plötzliche Geräusche."], ["Der letzte Aufzug", "Rettung", "Beobachte den Flur und schließe im richtigen Moment die Türen."], ["Das zweite Klopfen", "Rätsel", "Echo, Kapitel 1. Setze Kopfhörer auf und lausche an der Tür."]], "pt": [["pt", "Português", "Fliperama online", "Jogar", "Idioma do jogo", "Não é preciso instalar nada. O primeiro carregamento pode demorar um pouco."], ["Herói do pinyin", "Aventura com palavras", "Digite em pinyin para derrotar os monstros."], ["À vista de todos", "Narrativa fotográfica", "Sua câmera muda a rua. Contém violência e sangue."], ["Última defesa", "Sobrevivência", "Lidere a equipe pela cidade velha e sobreviva o máximo possível."], ["Guarda da névoa", "Defesa de torres", "Resista a 12 ondas. Recomendamos jogar na horizontal."], ["Balsa na névoa", "Terror", "60 passageiros e só 24 camas. Inclui sons repentinos."], ["O último elevador", "Resgate", "Observe o corredor e decida quando fechar as portas."], ["A segunda batida", "Mistério", "Eco, capítulo 1. Use fones para ouvir o que vem de trás da porta."]]},menu=document.querySelector('#pageLang'),game=document.querySelector('#gameLang'),params=new URLSearchParams(location.search);
 const get=k=>{try{return localStorage.getItem('wj.hub.'+k)}catch{}},set=(k,v)=>{try{localStorage.setItem('wj.hub.'+k,v)}catch{}};
+menu.replaceChildren();
 for(const [key,rows] of Object.entries(copy))menu.add(new Option(rows[0][1],key));
 const aboutLabels={
  zh:'关于 Wenjie','zh-Hant':'關於 Wenjie',en:'About Wenjie',es:'Sobre Wenjie',
@@ -519,6 +624,232 @@ const feedbackCopy={
   "Idioma da página"
  ]
 };
+// Only game identifiers are stored. Never store a nickname, room code or invitation URL.
+function rememberGame(id){
+ try{
+  const key='wj.hub.recent.v1';
+  let list;
+  try{list=JSON.parse(localStorage.getItem(key))}catch{}
+  const previous=Array.isArray(list)?list.filter(s=>typeof s==='string'&&/^(?:[a-z-]+|party:[a-z]+)$/.test(s)&&s!==id):[];
+  localStorage.setItem(key,JSON.stringify([id,...previous].slice(0,3)));
+ }catch{}
+}
+const actionLabels={
+ en:['Play now','How to play','Copy link','More options','Download ZIP','Recently played','Clear history','Link copied','Select the link and copy it to share this game.','History cleared','No installation needed. Choose Play now to start, or How to play for instructions.'],
+ zh:['立即试玩','玩法介绍','复制链接','更多选项','下载 ZIP','最近玩过','清空记录','已复制链接','选中下方链接，复制后即可分享游戏。','记录已清空','无需安装。点「立即试玩」直接进入游戏，点「玩法介绍」查看说明。'],
+ 'zh-Hant':['立即試玩','玩法介紹','複製連結','更多選項','下載 ZIP','最近玩過','清除紀錄','已複製連結','選取下方連結，複製後即可分享遊戲。','紀錄已清除','免安裝。點「立即試玩」直接進入遊戲，點「玩法介紹」查看說明。'],
+ es:['Jugar ahora','Cómo jugar','Copiar enlace','Más opciones','Descargar ZIP','Juegos recientes','Borrar historial','Enlace copiado','Selecciona y copia el enlace para compartir el juego.','Historial borrado','No hace falta instalar nada. Elige «Jugar ahora» o consulta «Cómo jugar».'],
+ ja:['今すぐ遊ぶ','遊び方','リンクをコピー','その他の操作','ZIP をダウンロード','最近遊んだゲーム','履歴を消去','リンクをコピーしました','下のリンクを選択してコピーすると、ゲームを共有できます。','履歴を消去しました','インストール不要。「今すぐ遊ぶ」でゲームを開始、「遊び方」でルールを確認できます。'],
+ ko:['바로 플레이','게임 방법','링크 복사','더보기','ZIP 다운로드','최근 플레이한 게임','기록 삭제','링크를 복사했습니다','아래 링크를 선택하고 복사해 게임을 공유하세요.','기록을 삭제했습니다','설치가 필요 없습니다. 바로 플레이하거나 게임 방법을 확인하세요.'],
+ fr:['Jouer','Comment jouer','Copier le lien','Plus d’options','Télécharger le ZIP','Jeux récents','Effacer l’historique','Lien copié','Sélectionnez et copiez le lien pour partager ce jeu.','Historique effacé','Aucune installation requise. Choisissez « Jouer » ou consultez les règles dans « Comment jouer ».'],
+ de:['Jetzt spielen','Anleitung','Link kopieren','Mehr Optionen','ZIP laden','Zuletzt gespielt','Verlauf löschen','Link kopiert','Markiere und kopiere den Link, um das Spiel zu teilen.','Verlauf gelöscht','Keine Installation nötig. Wähle „Jetzt spielen“ oder lies die Anleitung.'],
+ pt:['Jogar agora','Como jogar','Copiar link','Mais opções','Baixar ZIP','Jogados recentemente','Limpar histórico','Link copiado','Selecione e copie o link para compartilhar o jogo.','Histórico limpo','Não precisa instalar nada. Escolha “Jogar agora” ou consulte “Como jogar”.']
+};
+// The preview pages remain the canonical share links, with the instructions and content notes.
+const launchInfo={"pinyin-hero-lan":{"bytes":19139459},"in-plain-sight-play":{"bytes":16268690},"last-line-play":{"bytes":4266518},"mistwatch-play":{"bytes":3413938,"version":"R26"},"fogbound-play":{"bytes":27262340},"last-lift-play":{"bytes":11502878},"echo-loop-play":{"bytes":168777807}};
+const partyNames={"en":{"bomb":"Bomb Toss","hero":"Pinyin Hero","spy":"Undercover","dice":"Liar’s Dice","brawl":"Hero Clash","war":"Four Kingdoms","land":"Dou Dizhu","mah":"Mahjong","poker":"Texas Hold’em"},"zh":{"bomb":"丢炸弹","hero":"拼音勇者","spy":"谁是卧底","dice":"吹牛骰子","brawl":"勇者乱斗","war":"四国争霸","land":"斗地主","mah":"麻将","poker":"德州扑克"},"zh-Hant":{"bomb":"丟炸彈","hero":"拼音勇者","spy":"誰是臥底","dice":"吹牛骰子","brawl":"勇者亂鬥","war":"四國爭霸","land":"鬥地主","mah":"麻將","poker":"德州撲克"},"es":{"bomb":"Pasa la bomba","hero":"Pinyin Hero","spy":"El espía","dice":"Dados mentirosos","brawl":"Duelo de héroes","war":"Cuatro reinos","land":"Dou Dizhu","mah":"Mahjong","poker":"Texas Hold’em"},"ja":{"bomb":"爆弾パス","hero":"ピンイン勇者","spy":"だれがスパイ？","dice":"うそつきダイス","brawl":"勇者バトル","war":"四国争覇","land":"闘地主","mah":"麻雀","poker":"テキサスホールデム"},"ko":{"bomb":"폭탄 돌리기","hero":"병음 용사","spy":"스파이 찾기","dice":"블러프 주사위","brawl":"영웅 대전","war":"사국 쟁패","land":"더우디주","mah":"마작","poker":"텍사스 홀덤"},"fr":{"bomb":"Passe la bombe","hero":"Pinyin Hero","spy":"L’espion","dice":"Dés menteurs","brawl":"Duel de héros","war":"Quatre royaumes","land":"Dou Dizhu","mah":"Mahjong","poker":"Texas Hold’em"},"de":{"bomb":"Bombenwurf","hero":"Pinyin Hero","spy":"Der Spion","dice":"Bluffwürfel","brawl":"Heldenkampf","war":"Vier Reiche","land":"Dou Dizhu","mah":"Mahjong","poker":"Texas Hold’em"},"pt":{"bomb":"Passa a bomba","hero":"Pinyin Hero","spy":"O espião","dice":"Dados","brawl":"Duelo de heróis","war":"Quatro reinos","land":"Dou Dizhu","mah":"Mahjong","poker":"Texas Hold’em"}};
+const ui={
+ play:'<path d="M5 3.5a1.3 1.3 0 0 1 2-.94l13 8.44a1.2 1.2 0 0 1 0 2L7 21.44a1.3 1.3 0 0 1-2-.94Z" fill="currentColor" stroke="none"/>',
+ share:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
+ more:'<g fill="currentColor" stroke="none"><circle cx="4.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/></g>',
+ recent:'<path d="M3 5v5h5M3 10a9 9 0 1 1 1.8 7.7"/><path d="M12 7v5l3 2"/>',
+ close:'<path d="M5 5l14 14M19 5 5 19"/>',
+ source:'<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'
+};
+const glyph=key=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ui[key]+'</svg>';
+const byId=id=>document.getElementById(id);
+const cards=[...document.querySelectorAll('.solo-grid article')].map((el,i)=>{
+ const source=el.querySelector('.links').dataset.source;
+ const id=source.split('/').filter(Boolean).pop();
+ const info=el.querySelector('.how-link'),play=el.querySelector('.play-link');
+ const tools=el.querySelector('.utility');
+ tools.insertAdjacentHTML('beforeend','<button type="button" class="icon-btn share">'+glyph('share')+'</button><button type="button" class="icon-btn more-options" aria-haspopup="dialog">'+glyph('more')+'</button>');
+ el.dataset.gameId=id;
+ const card={id,i,el,info,play,source,base:info.href};
+ tools.querySelector('.share').onclick=()=>shareLink(info.href);
+ tools.querySelector('.more-options').onclick=()=>openOptions(card);
+ return card;
+});
+const gameById=new Map(cards.map(card=>[card.id,card]));
+function actions(){
+ const [play,how,share,more,download,recent,clear,copied,manual,cleared,note]=actionLabels[menu.value];
+ return {play,how,share,more,download,recent,clear,copied,manual,cleared,note};
+}
+function labelButton(button,text){
+ button.title=text;
+ button.setAttribute('aria-label',text);
+}
+function gameName(card){return copy[menu.value][card.i+1][0]}
+function setGameLink(a,card,kind){
+ const text=actions()[kind],url=new URL(kind==='play'?'game.html':'./',card.base);
+ url.searchParams.set('lang',kind==='play'?game.value:menu.value);
+ if(kind==='how')url.searchParams.set('game',game.value);
+ else if(launchInfo[card.id].version)url.searchParams.set('v',launchInfo[card.id].version);
+ a.className=kind==='play'?'play-link':'how-link';
+ a.href=url.href;
+ a.dataset.key=card.id;
+ a.dataset.action=kind;
+ a.setAttribute('aria-label',text+' · '+gameName(card));
+ a.textContent=text;
+ if(kind==='play')a.insertAdjacentHTML('afterbegin',glyph('play'));
+}
+function updateCard(card){
+ const {el,play,info}=card,name=gameName(card),t=actions();
+ setGameLink(play,card,'play');setGameLink(info,card,'how');
+ labelButton(el.querySelector('.share'),t.share+' · '+name);
+ labelButton(el.querySelector('.more-options'),t.more+' · '+name);
+}
+function posterActions(){
+ const card=cards[at];
+ setGameLink(byId('poster-play'),card,'play');
+ setGameLink(byId('poster-how'),card,'how');
+ byId('poster-note').textContent=copy[menu.value][card.i+1][2];
+ labelButton(byId('poster-share'),actions().share+' · '+gameName(card));
+}
+const extras=byId('extras'),manual=byId('manual');
+function openOptions(card){
+ const repo=byId('source-link'),zip=byId('zip-link'),name=gameName(card),t=actions();
+ byId('extra-title').textContent=name;
+ repo.href=card.source;
+ const mb=(launchInfo[card.id].bytes/1000000).toLocaleString(menu.value,{minimumFractionDigits:1,maximumFractionDigits:1});
+ zip.href=card.source.replace(/\/$/,'')+'/releases/download/web-preview-20261221/'+card.id+'-web-preview.zip';
+ zip.querySelector('span').textContent=t.download;
+ zip.querySelector('small').textContent=mb+' MB';
+ extras.showModal();
+}
+byId('source-link').insertAdjacentHTML('afterbegin',glyph('source'));
+byId('zip-link').insertAdjacentHTML('afterbegin',glyph('download'));
+for(const dialog of [extras,manual]){
+ const close=dialog.querySelector('[data-close]');
+ close.innerHTML=glyph('close');
+ close.onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+ });
+}
+let noticeTimer;
+function notifyPlayer(message){
+ const box=byId(gallery.open?'gallery-notice':'notice');
+ clearTimeout(noticeTimer);
+ byId('notice').textContent=byId('gallery-notice').textContent='';
+ box.textContent=message;
+ noticeTimer=setTimeout(()=>{box.textContent=''},2400);
+}
+async function shareLink(href){
+ const link=new URL(href);
+ link.hash='';
+ if(!['https:','http:'].includes(link.protocol))return;
+ const t=actions();
+ try{
+  await navigator.clipboard.writeText(link.href);
+  notifyPlayer(t.copied);
+ }catch{
+  byId('manual-title').textContent=t.share;
+  byId('manual-help').textContent=t.manual;
+  const input=byId('manual-url');
+  input.value=link.href;
+  manual.showModal();input.focus();input.select();
+ }
+}
+byId('manual-url').onclick=e=>e.currentTarget.select();
+byId('poster-share').innerHTML=byId('share-party').innerHTML=glyph('share');
+byId('poster-share').onclick=()=>shareLink(cards[at].info.href);
+function partyURL(){
+ return new URL('https://luwenjieph-cyber.github.io/wenjie-games/meet-play/index.html'+new URL(byId('partyLink').href).search);
+}
+byId('share-party').onclick=()=>shareLink(partyURL().href);
+const recentKey='wj.hub.recent.v1',returnKey='wj.hub.return.v1';
+let temporaryHistory;
+function played(){
+ try{
+  const list=JSON.parse(localStorage.getItem(recentKey));
+  if(Array.isArray(list))return list;
+ }catch{}
+ return temporaryHistory||[];
+}
+function recentURL(id){
+ const card=gameById.get(id);
+ if(card)return {href:card.play.href,name:gameName(card)};
+ if(typeof id!=='string'||!id.startsWith('party:'))return;
+ const kind=id.slice(6),names=partyNames[menu.value];
+ if(!Object.hasOwn(names,kind))return;
+ const url=new URL(byId('partyLink').href);
+ if(kind==='hero')url.pathname=url.pathname.replace(/index\.html$/,'hero.html');
+ else url.searchParams.set('r',kind);
+ return {href:url.href,name:names[kind]+' · BumpBo'};
+}
+function renderRecent(){
+ const list=byId('recent-list');
+ list.replaceChildren();
+ for(const id of new Set(played())){
+  const item=recentURL(id);if(!item)continue;
+  const link=document.createElement('a');
+  link.className='recent-link';link.href=item.href;link.dataset.key=id;link.dataset.action='recent';
+  link.innerHTML=glyph('play');link.append(item.name);
+  list.append(link);if(list.childElementCount===3)break;
+ }
+ byId('recent').hidden=!list.childElementCount;
+}
+document.querySelector('.recent-head').insertAdjacentHTML('afterbegin',glyph('recent'));
+byId('clear-history').onclick=()=>{
+ try{localStorage.removeItem(recentKey)}catch{}
+ temporaryHistory=[];
+ renderRecent();
+ game.focus({preventScroll:true});notifyPlayer(actions().cleared);
+};
+window.addEventListener('storage',e=>{if(e.key===recentKey||e.key===null)renderRecent()});
+function outgoing(event){
+ const a=event.target.closest('a');
+ if(!a||event.defaultPrevented||event.button>1)return;
+ const id=a.dataset.key,kind=a.dataset.action;
+ const card=gameById.get(id);
+ if(card&&(kind==='play'||kind==='recent')){
+  temporaryHistory=[id,...played().filter(k=>k!==id)].slice(0,3);
+  rememberGame(id);
+ }
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.button!==0||a.target==='_blank')return;
+ if(!id&&a.id!=='partyLink')return;
+ const fromPoster=gallery.contains(a);
+ const anchor=kind==='recent'?byId('recent'):card?.el||byId('partyLink');
+ const rect=anchor.getBoundingClientRect();
+ const top=rect.top<innerHeight&&rect.bottom>0?rect.top:Math.max(0,(innerHeight-rect.height)/2);
+ // Record only the public route and the viewport position. Consume once on return.
+ try{sessionStorage.setItem(returnKey,JSON.stringify({id,kind,fromPoster,top,url:new URL(a.href).pathname}))}catch{}
+}
+document.addEventListener('click',outgoing);
+document.addEventListener('auxclick',outgoing);
+window.addEventListener('pageshow',event=>{
+ renderRecent();
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(returnKey));sessionStorage.removeItem(returnKey)}catch{}
+ if(!saved||!Number.isFinite(saved.top))return;
+ const from=document.referrer&&new URL(document.referrer);
+ const back=event.persisted||performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+ if(!back&&(location.hash||!from||from.origin!==location.origin||from.pathname!==saved.url))return;
+ if(gallery.open)gallery.close();
+ const card=gameById.get(saved.id);
+ const recent=saved.kind==='recent'&&[...byId('recent-list').children].find(a=>a.dataset.key===saved.id);
+ const anchor=recent?byId('recent'):card?.el||byId('partyLink');
+ const focus=recent||(card?(saved.fromPoster?card.el.querySelector('.poster'):saved.kind==='how'?card.info:card.play):byId('partyLink'));
+ requestAnimationFrame(()=>{
+  const box=anchor.getBoundingClientRect();
+  const offset=Math.max(8-box.height,Math.min(innerHeight-48,saved.top));
+  window.scrollBy({top:box.top-offset,behavior:'instant'});
+  focus.focus({preventScroll:true});
+ });
+});
+function updateActions(){
+ const t=actions();
+ byId('recent-title').textContent=t.recent;
+ byId('clear-history').textContent=t.clear;
+ byId('partyLink').dataset.action='party';
+ labelButton(byId('share-party'),t.share+' · BumpBo');
+ for(const close of document.querySelectorAll('[data-close]'))labelButton(close,posterText[menu.value][3]);
+ renderRecent();
+}
 const preferred=params.get('lang')||get('lang')||'en';
 const locale=Object.hasOwn(copy,preferred)?preferred:/^zh-(TW|HK|MO|Hant)/i.test(preferred)?'zh-Hant':preferred.split('-')[0];
 menu.value=Object.hasOwn(copy,locale)?locale:'en';
@@ -526,34 +857,27 @@ const fallback=()=>menu.value.startsWith('zh')?'zh':menu.value==='es'?'es':'en';
 const preferredGame=params.get('game')||(!params.has('lang')&&get('game'));
 game.value=['zh','en','es'].includes(preferredGame)?preferredGame:fallback();
 function show(save){
- const lang=menu.value,rows=copy[lang],[,,title,play,prompt,note]=rows[0];
+ const lang=menu.value,rows=copy[lang],[,,title,,prompt]=rows[0];
  document.documentElement.lang=lang;document.title=title;
  document.getElementById('arcade-footer').textContent=title;
  document.getElementById('about-label').textContent=aboutLabels[lang];
  document.querySelector('.contact-name').title=aboutLabels[lang];
  document.getElementById('feedback-prompt').textContent=feedbackCopy[lang][0];
  menu.setAttribute('aria-label',feedbackCopy[lang][1]);
- document.querySelector('h1').textContent=title;document.querySelector('.controls label').textContent=prompt;document.querySelector('aside').textContent=note;
+ document.querySelector('h1').textContent=title;document.querySelector('.controls label').textContent=prompt;document.querySelector('aside').textContent=actions().note;
  showZones(lang);
- document.querySelectorAll('.solo-grid article').forEach((el,i)=>{
- const [name,genre,desc]=rows[i+1],a=el.querySelector('a');
+ cards.forEach(card=>{
+ const {el,i}=card;
+ const [name,genre,desc]=rows[i+1];
  const [label,back,next,close]=posterText[lang];
  el.querySelector('.poster').setAttribute('aria-label',label+' · '+name);
  el.querySelector('.poster img').alt=name;
  if(!i)['back','next','close'].forEach((id,n)=>document.getElementById(id).setAttribute('aria-label',[back,next,close][n]));
  el.querySelector('small').textContent='0'+(i+1)+' / '+genre;
  el.querySelector('h2').textContent=name;el.querySelector('p').textContent=desc;
- a.querySelector('b').textContent=previewLabels[lang]+' →';a.setAttribute('aria-label',previewLabels[lang]+' · '+name);
- const repo=el.querySelector('a:nth-of-type(2)').href.replace(/\/$/,'');
- const file=repo.split('/').pop()+'-web-preview.zip';
- const download=el.querySelector('a.download')||document.createElement('a');
- download.className='download';
- download.href=repo+'/releases/download/web-preview-20261221/'+file;
- download.textContent='↓ '+downloadLabels[lang]+' · ZIP';
- download.setAttribute('aria-label',downloadLabels[lang]+' · '+name);
- if(!download.isConnected)el.querySelector("section").append(download);
- a.search='?lang='+lang+'&game='+game.value;
+ updateCard(card);
  });
+ updateActions();
  if(save){set('lang',lang);set('game',game.value);try{history.replaceState(null,'','?lang='+lang+'&game='+game.value)}catch{}}
 }
 menu.onchange=()=>{game.value=fallback();show(true)};game.onchange=()=>show(true);show(false);
