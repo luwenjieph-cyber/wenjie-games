@@ -191,14 +191,26 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 26px}
  .cv-mark{width:30px;height:30px}
  .cv-arrow{width:16px;height:16px}
 }
-@media(max-width:360px){.cv-arrow{display:none}}
+@media(max-width:440px){
+ .cv-link{gap:4px;font-size:14px}
+ .cv-arrow{display:none}
+ #about-label{white-space:normal;text-wrap:balance;max-width:102px;line-height:1.25}
+}
+@media(max-width:360px){
+ header .arcade-name h1{font-size:19px}
+ .arcade-name{gap:6px}
+ #about-label{max-width:74px}
+ html:lang(en) #about-label{max-width:none}
+}
 .arcade-feedback{font-size:14px;font-weight:500;color:#f3f5f6;line-height:1.45}
 .contact-line,.contact-line a{display:flex;align-items:center}
 .contact-line{gap:10px;color:var(--soft);margin-top:3px}
 .contact-line a{color:var(--lime);gap:6px;font-weight:600;letter-spacing:0}
+.contact-line .contact-name{color:var(--soft);text-decoration:underline;text-decoration-color:#bbc6d880;text-underline-offset:3px}
+.contact-line .contact-name:is(:hover,:focus-visible){color:var(--lime);text-decoration-color:currentColor}
 .contact-line a:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:3px}
 header .switch{flex-wrap:nowrap;justify-self:end}
-@media(max-width:1000px){
+@media(max-width:1040px){
  header{grid-template-columns:minmax(0,1fr) auto;gap:14px 12px}
  .arcade-name{grid-column:1/-1}
  .arcade-name h1{font-size:clamp(23px,5.6vw,30px)}
@@ -219,7 +231,7 @@ header .switch{flex-wrap:nowrap;justify-self:end}
  header .switch select{width:94px;padding-inline:4px}
  .contact-line svg{display:none}
  .contact-line{gap:5px}
- .contact-line>span::after{content:" ·"}
+ .contact-line a[href^="mailto:"]::before{content:"·"}
 }
 </style>
 <noscript data-nojs-posters><style>.party-art{content:url("./posters/meet-play.webp")}.solo-grid article:nth-child(1) .poster img{content:url("./previews/pinyin-hero-lan.webp")}.solo-grid article:nth-child(2) .poster img{content:url("./previews/in-plain-sight-play.webp")}.solo-grid article:nth-child(3) .poster img{content:url("./previews/last-line-play.webp")}.solo-grid article:nth-child(4) .poster img{content:url("./previews/mistwatch-play.webp")}.solo-grid article:nth-child(5) .poster img{content:url("./previews/fogbound-play.webp")}.solo-grid article:nth-child(6) .poster img{content:url("./previews/last-lift-play.webp")}.solo-grid article:nth-child(7) .poster img{content:url("./previews/echo-loop-play.webp")}</style></noscript>
@@ -227,11 +239,11 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <header><div class="arcade-name"><h1>Online Arcade</h1>
 <a class="cv-link" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/">
   <svg class="cv-mark" viewBox="0 0 112 112" width="40" height="40" fill="#d39a68" aria-hidden="true"><path d="M12 17H29V55L24 60V22H17V76L56 37L95 76V22H88V60L83 55V17H100V88L56 44L12 88Z M22 95V84L26 80L28 82L56 54L84 82L86 80L90 84V95L56 61Z"/></svg>
-  <span>Wenjie</span>
+  <span id="about-label">About Wenjie</span>
   <svg class="cv-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
 </a></div><div class="arcade-feedback">
   <span id="feedback-prompt">Ideas or suggestions? Let me know!</span>
-  <div class="contact-line"><span>Wenjie</span><a href="mailto:luwenjie.nz@gmail.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>luwenjie.nz@gmail.com</a></div>
+  <div class="contact-line"><a class="contact-name" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/" title="About Wenjie">Wenjie</a><a href="mailto:luwenjie.nz@gmail.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>luwenjie.nz@gmail.com</a></div>
 </div><label class="switch"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="pageLang" aria-label="网页语言 / Language"></select></label></header>
 <main>
 <div class="zone" id="multiplayer" role="region" aria-labelledby="multi-label">
@@ -262,7 +274,7 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('./',location.href),version='d529ae52b3db153c991c';
+  const base=new URL('./',location.href),version='0f962872437edcf72975';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
@@ -465,6 +477,10 @@ const previewLabels={"zh": "游戏介绍", "zh-Hant": "遊戲介紹", "en": "Gam
 const copy={"zh": [["zh", "简体中文", "线上游戏厅", "开始试玩", "游戏语言", "无需安装。选择游戏查看玩法，然后点击开始游戏，首次加载可能需要一点时间。"], ["拼音勇者", "拼音冒险", "一边练拼音，一边击退怪物。"], ["众目之下", "摄影叙事", "用镜头改变街头故事。含暴力及血腥画面。"], ["末班突围", "生存挑战", "带队穿越旧城，挑战无尽生存。"], ["雾境守望", "策略塔防", "布阵抵御十二波进攻，建议横屏游玩。"], ["雾港夜渡", "惊悚抉择", "六十人候船，只有二十四张床。含惊吓音效。"], ["末班电梯", "电梯救援", "看清走廊里的来客，把握关门时机。"], ["第二声敲门", "悬疑互动", "回声第一章。戴上耳机，听门外的动静。"]], "zh-Hant": [["zh-Hant", "繁體中文", "線上遊戲廳", "開始試玩", "遊戲語言", "免安裝，點選即可遊玩。首次載入可能需要一點時間。"], ["拼音勇者", "拼音冒險", "一邊練拼音，一邊擊退怪物。"], ["眾目之下", "攝影敘事", "用鏡頭改變街頭故事。含暴力及血腥畫面。"], ["末班突圍", "生存挑戰", "帶隊穿越舊城，挑戰無盡生存。"], ["霧境守望", "策略塔防", "佈陣抵禦十二波進攻，建議橫向遊玩。"], ["霧港夜渡", "驚悚抉擇", "六十人候船，只有二十四張床。含驚嚇音效。"], ["末班電梯", "電梯救援", "看清走廊裡的來客，把握關門時機。"], ["第二聲敲門", "懸疑互動", "回聲第一章。戴上耳機，聽門外的動靜。"]], "en": [["en", "English", "Online Arcade", "Play", "Game language", "No installation needed. The first load may take a moment."], ["Pinyin Hero", "Word adventure", "Type pinyin to fight off monsters."], ["In Plain Sight", "Photo story", "Your camera changes the street. Contains violence and gore."], ["Last Line", "Survival", "Lead a squad through the old town and survive as long as you can."], ["Mistwatch", "Tower defense", "Hold off 12 waves. Play in landscape for a wider view."], ["Fogbound Ferry", "Horror", "Sixty passengers, only 24 bunks. Includes sudden sounds."], ["The Last Lift", "Rescue", "Watch the hallway and decide when to close the doors."], ["The Second Knock", "Mystery", "Echo, chapter one. Put on headphones and listen at the door."]], "es": [["es", "Español", "Sala de juegos en línea", "Jugar", "Idioma del juego", "Juega sin instalar nada. La primera carga puede tardar un poco."], ["Héroe del pinyin", "Aventura de palabras", "Escribe en pinyin para derrotar monstruos."], ["A plena vista", "Relato fotográfico", "Tu cámara cambia la calle. Contiene violencia y sangre."], ["Última defensa", "Supervivencia", "Guía al equipo por el casco antiguo y resiste todo lo que puedas."], ["Guardia de la niebla", "Defensa de torres", "Resiste 12 oleadas. Se recomienda jugar en horizontal."], ["Ferri en la niebla", "Terror", "Sesenta pasajeros y solo 24 literas. Incluye sonidos repentinos."], ["El último ascensor", "Rescate", "Observa el pasillo y decide cuándo cerrar las puertas."], ["El segundo golpe", "Misterio", "Eco, capítulo uno. Ponte los auriculares y escucha tras la puerta."]], "ja": [["ja", "日本語", "オンラインゲームセンター", "遊ぶ", "ゲームの言語", "インストール不要。初回の読み込みに少し時間がかかる場合があります。"], ["ピンイン勇者", "言葉の冒険", "ピンインを入力してモンスターを倒そう。"], ["衆目の中で", "写真と物語", "カメラで街の運命が変わる。暴力・流血表現あり。"], ["最後の突破", "サバイバル", "仲間を率いて旧市街で生き延びよう。"], ["霧の守り手", "タワーディフェンス", "全12波の攻撃を防ごう。横画面推奨。"], ["霧の渡し船", "ホラー", "乗客60人にベッドは24台。突然の効果音あり。"], ["最終エレベーター", "救助", "廊下を見極め、扉を閉じるタイミングを決めよう。"], ["二度目のノック", "ミステリー", "エコー第1章。ヘッドホンでドアの外の音を聞こう。"]], "ko": [["ko", "한국어", "온라인 오락실", "플레이", "게임 언어", "설치 없이 플레이하세요. 첫 로딩에는 시간이 걸릴 수 있습니다."], ["병음 용사", "단어 모험", "병음을 입력해 몬스터를 물리치세요."], ["모두의 시선", "사진 이야기", "카메라로 거리의 이야기를 바꾸세요. 폭력과 유혈 장면이 있습니다."], ["최후의 돌파", "생존", "팀을 이끌고 구시가지에서 최대한 오래 살아남으세요."], ["안개 수비대", "타워 디펜스", "12차례의 공격을 막으세요. 가로 화면을 권장합니다."], ["안개 속 나룻배", "공포", "승객은 60명, 침대는 24개. 갑작스러운 효과음이 있습니다."], ["마지막 엘리베이터", "구조", "복도를 살피고 문을 닫을 때를 결정하세요."], ["두 번째 노크", "미스터리", "에코 1장. 헤드폰으로 문밖의 소리를 들어보세요."]], "fr": [["fr", "Français", "Salle de jeux en ligne", "Jouer", "Langue du jeu", "Aucune installation requise. Le premier chargement peut prendre un moment."], ["Héros du pinyin", "Jeu de lettres", "Tapez en pinyin pour repousser les monstres."], ["Sous les regards", "Récit photo", "Vos photos changent la rue. Violence et scènes sanglantes."], ["Dernière ligne", "Survie", "Guidez votre équipe dans la vieille ville et tenez le plus longtemps possible."], ["Garde des brumes", "Défense", "Repoussez 12 vagues. Mode paysage conseillé."], ["Le ferry des brumes", "Horreur", "60 passagers pour 24 couchettes. Sons soudains."], ["Le dernier ascenseur", "Sauvetage", "Surveillez le couloir et choisissez quand fermer les portes."], ["Le deuxième coup", "Mystère", "Écho, chapitre 1. Mettez un casque et écoutez derrière la porte."]], "de": [["de", "Deutsch", "Online-Spielhalle", "Spielen", "Spielsprache", "Keine Installation nötig. Der erste Ladevorgang kann etwas dauern."], ["Pinyin-Held", "Wortabenteuer", "Tippe Pinyin, um Monster zu besiegen."], ["Vor aller Augen", "Fotostory", "Deine Kamera verändert die Straße. Enthält Gewalt und Blut."], ["Letzte Front", "Überleben", "Führe dein Team durch die Altstadt und halte so lange wie möglich durch."], ["Nebelwacht", "Turmverteidigung", "Wehre 12 Wellen ab. Querformat empfohlen."], ["Nebelfähre", "Horror", "60 Fahrgäste, nur 24 Kojen. Plötzliche Geräusche."], ["Der letzte Aufzug", "Rettung", "Beobachte den Flur und schließe im richtigen Moment die Türen."], ["Das zweite Klopfen", "Rätsel", "Echo, Kapitel 1. Setze Kopfhörer auf und lausche an der Tür."]], "pt": [["pt", "Português", "Fliperama online", "Jogar", "Idioma do jogo", "Não é preciso instalar nada. O primeiro carregamento pode demorar um pouco."], ["Herói do pinyin", "Aventura com palavras", "Digite em pinyin para derrotar os monstros."], ["À vista de todos", "Narrativa fotográfica", "Sua câmera muda a rua. Contém violência e sangue."], ["Última defesa", "Sobrevivência", "Lidere a equipe pela cidade velha e sobreviva o máximo possível."], ["Guarda da névoa", "Defesa de torres", "Resista a 12 ondas. Recomendamos jogar na horizontal."], ["Balsa na névoa", "Terror", "60 passageiros e só 24 camas. Inclui sons repentinos."], ["O último elevador", "Resgate", "Observe o corredor e decida quando fechar as portas."], ["A segunda batida", "Mistério", "Eco, capítulo 1. Use fones para ouvir o que vem de trás da porta."]]},menu=document.querySelector('#pageLang'),game=document.querySelector('#gameLang'),params=new URLSearchParams(location.search);
 const get=k=>{try{return localStorage.getItem('wj.hub.'+k)}catch{}},set=(k,v)=>{try{localStorage.setItem('wj.hub.'+k,v)}catch{}};
 for(const [key,rows] of Object.entries(copy))menu.add(new Option(rows[0][1],key));
+const aboutLabels={
+ zh:'关于 Wenjie','zh-Hant':'關於 Wenjie',en:'About Wenjie',es:'Sobre Wenjie',
+ ja:'Wenjieについて',ko:'Wenjie 소개',fr:'À propos de Wenjie',de:'Über Wenjie',pt:'Sobre Wenjie'
+};
 const feedbackCopy={
  "zh": [
   "有任何想法或建议？告诉我吧！",
@@ -513,6 +529,8 @@ function show(save){
  const lang=menu.value,rows=copy[lang],[,,title,play,prompt,note]=rows[0];
  document.documentElement.lang=lang;document.title=title;
  document.getElementById('arcade-footer').textContent=title;
+ document.getElementById('about-label').textContent=aboutLabels[lang];
+ document.querySelector('.contact-name').title=aboutLabels[lang];
  document.getElementById('feedback-prompt').textContent=feedbackCopy[lang][0];
  menu.setAttribute('aria-label',feedbackCopy[lang][1]);
  document.querySelector('h1').textContent=title;document.querySelector('.controls label').textContent=prompt;document.querySelector('aside').textContent=note;
