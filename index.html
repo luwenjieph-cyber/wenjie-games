@@ -323,13 +323,13 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <noscript data-nojs-posters><style>.party-art{content:url("./posters/meet-play.webp")}.solo-grid article:nth-child(1) .poster img{content:url("./previews/pinyin-hero-lan.webp")}.solo-grid article:nth-child(2) .poster img{content:url("./previews/in-plain-sight-play.webp")}.solo-grid article:nth-child(3) .poster img{content:url("./previews/last-line-play.webp")}.solo-grid article:nth-child(4) .poster img{content:url("./previews/mistwatch-play.webp")}.solo-grid article:nth-child(5) .poster img{content:url("./previews/fogbound-play.webp")}.solo-grid article:nth-child(6) .poster img{content:url("./previews/last-lift-play.webp")}.solo-grid article:nth-child(7) .poster img{content:url("./previews/echo-loop-play.webp")}</style></noscript>
 
 <header><div class="arcade-name"><h1>Online Arcade</h1>
-<a class="cv-link" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/">
+<a class="cv-link" href="https://luwenjieph-cyber.github.io/wenjie-home/">
   <svg class="cv-mark" viewBox="0 0 112 112" width="40" height="40" fill="#d39a68" aria-hidden="true"><path d="M12 17H29V55L24 60V22H17V76L56 37L95 76V22H88V60L83 55V17H100V88L56 44L12 88Z M22 95V84L26 80L28 82L56 54L84 82L86 80L90 84V95L56 61Z"/></svg>
-  <span id="about-label">About Wenjie</span>
+  <span id="about-label">Home</span>
   <svg class="cv-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
 </a></div><div class="arcade-feedback">
   <span id="feedback-prompt">Ideas or suggestions? Let me know!</span>
-  <div class="contact-line"><a class="contact-name" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/" title="About Wenjie">Wenjie</a><a href="mailto:luwenjie.nz@gmail.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>luwenjie.nz@gmail.com</a></div>
+  <div class="contact-line"><a class="contact-name" href="https://luwenjieph-cyber.github.io/wenjie-home/" title="Home">Wenjie</a><a href="mailto:luwenjie.nz@gmail.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>luwenjie.nz@gmail.com</a></div>
 </div><label class="switch"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="pageLang" aria-label="Page language"><option value="en">English</option></select></label></header>
 <main>
 <div class="zone" id="multiplayer" role="region" aria-labelledby="multi-label">
@@ -379,7 +379,7 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('./',location.href),version='b2304a68c9656521f62b';
+  const base=new URL('./',location.href),version='4d54fe20d80c631d6c8e';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
@@ -583,8 +583,8 @@ const get=k=>{try{return localStorage.getItem('wj.hub.'+k)}catch{}},set=(k,v)=>{
 menu.replaceChildren();
 for(const [key,rows] of Object.entries(copy))menu.add(new Option(rows[0][1],key));
 const aboutLabels={
- zh:'关于 Wenjie','zh-Hant':'關於 Wenjie',en:'About Wenjie',es:'Sobre Wenjie',
- ja:'Wenjieについて',ko:'Wenjie 소개',fr:'À propos de Wenjie',de:'Über Wenjie',pt:'Sobre Wenjie'
+ zh:'返回主站','zh-Hant':'返回主站',en:'Home',es:'Inicio',
+ ja:'ホーム',ko:'홈',fr:'Accueil',de:'Startseite',pt:'Início'
 };
 const feedbackCopy={
  "zh": [
@@ -861,6 +861,10 @@ function show(save){
  document.documentElement.lang=lang;document.title=title;
  document.getElementById('arcade-footer').textContent=title;
  document.getElementById('about-label').textContent=aboutLabels[lang];
+ if(location.protocol==='file:'){
+  const home='../wenjie-home/index.html?lang='+({zh:'zh-Hans','zh-Hant':'zh-Hans',es:'es'}[lang]||'en-NZ');
+  document.querySelectorAll('.cv-link,.contact-name').forEach(link=>{link.href=home;link.setAttribute('data-preview-home','')});
+ }
  document.querySelector('.contact-name').title=aboutLabels[lang];
  document.getElementById('feedback-prompt').textContent=feedbackCopy[lang][0];
  menu.setAttribute('aria-label',feedbackCopy[lang][1]);
