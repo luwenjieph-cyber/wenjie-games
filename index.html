@@ -325,6 +325,33 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 @media(max-height:525px) and (orientation:portrait){
  #art{width:min(100%,calc(52dvh * 2 / 3))}
 }
+/* Cat Café is a native download, independent of the browser poster carousel. */
+#cat-cafe{position:relative;display:grid;grid-template-columns:38% minmax(0,1fr);background:#1c2330;border-radius:16px;overflow:hidden;outline:1px solid #fff1;scroll-margin-block:24px}
+#cat-cafe:is(:hover,:focus-within){outline-color:#ffd090}
+#cat-cafe:target{outline:2px solid #f5b860;outline-offset:4px}
+#cat-cafe .pet-room{position:relative;display:grid;place-items:end center;min-height:100%;overflow:hidden;isolation:isolate;background:#995732 url(./previews/cat-cafe-loft.webp) 41% center/cover no-repeat}
+#cat-cafe .pet-room:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 52%,#6230171a 84%,#2e111631)}
+#cat-cafe .pet-room:after{content:"";position:absolute;bottom:8%;width:84%;height:9%;background:radial-gradient(ellipse,#43190899,transparent 72%);z-index:-1}
+#cat-cafe .pet-room:focus-visible{outline-offset:-4px}
+#cat-cafe .pet-room img{position:absolute;bottom:10%;width:88%;height:77%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 5px #31120836)}
+#cat-cafe .pet-info{align-self:center;padding:clamp(16px,1.66vw,24px);min-width:0;overflow-wrap:anywhere}
+#cat-cafe small{color:#ffcf97;display:block;font-weight:600}
+#cat-cafe h2 a{display:inline-flex;align-items:center;gap:8px}
+#cat-cafe h2 svg{width:18px;height:18px}
+#cat-cafe .pet-downloads{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:290px}
+#cat-cafe .pet-downloads a{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;min-height:42px;background:#ffd19d;color:#1b1713;font-size:14px;line-height:1.3;font-weight:700;text-decoration:none}
+#cat-cafe .pet-downloads a+a{background:var(--lime)}
+#cat-cafe .pet-downloads a:hover{background:#fff}
+#cat-cafe .pet-downloads svg{width:17px;height:17px;flex:none}
+#cat-cafe .pet-wait{display:block;margin-top:12px;font-size:13px;line-height:1.4;color:#bac6d6}
+@media(max-width:560px){
+ #cat-cafe{grid-template-columns:38% minmax(0,1fr);border-radius:12px}
+ #cat-cafe .pet-info{padding:16px 12px}
+ #cat-cafe .pet-downloads a{width:100%;font-size:13px;padding-inline:8px}
+ #cat-cafe .pet-room img{width:95%;bottom:12%}
+ #cat-cafe .pet-wait{font-size:12px}
+}
+@media(max-width:370px){#cat-cafe .pet-info{padding:13px 9px} #cat-cafe small{font-size:12px}}
 </style>
 <noscript data-nojs-posters><style>.party-art{content:url("./posters/meet-play.webp")}.solo-grid article:nth-child(1) .poster img{content:url("./previews/pinyin-hero-lan.webp")}.solo-grid article:nth-child(2) .poster img{content:url("./previews/in-plain-sight-play.webp")}.solo-grid article:nth-child(3) .poster img{content:url("./previews/last-line-play.webp")}.solo-grid article:nth-child(4) .poster img{content:url("./previews/mistwatch-play.webp")}.solo-grid article:nth-child(5) .poster img{content:url("./previews/fogbound-play.webp")}.solo-grid article:nth-child(6) .poster img{content:url("./previews/last-lift-play.webp")}.solo-grid article:nth-child(7) .poster img{content:url("./previews/echo-loop-play.webp")}</style></noscript>
 
@@ -356,7 +383,7 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 </div>
 <div class="zone" id="single" role="region" aria-labelledby="single-label">
 <div class="solo-heading">
-  <h2 class="solo-title"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="single-label">Single player</span><span class="number">7</span></h2>
+  <h2 class="solo-title"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="single-label">Single player</span><span class="number">8</span></h2>
   <div class="controls"><label for="gameLang">Game language</label> <select id="gameLang"><option value="zh">简体中文</option><option value="en" selected>English</option><option value="es">Español</option></select></div>
 </div>
 <div class="solo-grid">
@@ -366,7 +393,21 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/mistwatch-play.avif"><img width="320" height="480" decoding="async" data-original="posters/mistwatch-play.webp" src="data:image/webp;base64,UklGRngBAABXRUJQVlA4IGwBAACQCACdASoYACQAPulgqk2pJaQiKqwBIB0JbACdMsWoFnMPCuViwA0wzQIVld2FqRhlcLCJyDC0z7FhceMgpnTCDBXJz2CAsi3hf7YdsAD+pW5F86OTwbYeQLrWALYLpBAc33+W+pMZxf5mfcWE/8uCQRRHC6jV8dzzPmK6dWPokl3bvH2l4iEwqflqL2JM0wTuCm557kKDG6fvzAqjyAj9mgNRhGuZpeP3evnTY2wajehXed7wdJzFLyHVXvZvwSqwj1osSANe+9MHqexZf/XJPKKQi7VgmG2tI8BJfF+qMq6ZaYeLBPWdJTgxBk5AdudpjEQDkBpNVAH4qaRP0GGXlCAjMcGuJAvAVGvK2PP4dsFV9xmb8WRJ4edp+CgBBptspRyFmkALW6k+lCGD6wb3P2obOY3SLbgDnHPOT0WpMC4TBxk8TTSWr3QZo/2uhDFNlx0m58+2TGkYSGKpfp9zKSDTHFEXjtjsecAA" data-src="./previews/mistwatch-play.webp" alt=""></picture></button><section><small>04 / Tower defense</small><h2>Mistwatch</h2><p>Four campaign difficulties. Can a single swap save the castle in four new puzzles?</p><div class="links" data-source="https://github.com/luwenjieph-cyber/mistwatch-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/mistwatch-play/game.html?lang=en&amp;v=R29">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/mistwatch-play/?lang=en&amp;game=en&amp;v=R29">How to play</a></div></div></section></article>
 <article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/fogbound-play.avif"><img width="320" height="480" decoding="async" data-original="posters/fogbound-play.webp" src="data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAAAwBgCdASoYACQAPulkqk2pJaQiKqwBIB0JZACuHBabSjim/EslPewae/+VlxkrzuCe0V7L4nme2akAAP7u1wjnJc/YehC/uCQmNmTaHKpkbjSaxZRC28KdccxNXmPeeRCDAdVkh5lD5FjiXKCpJykqkSoFpqD0yPp7JWrkFpMWRRE8F2VnFF2UEeohFJsCa5QAPERdUxwQRN5UD89tsMyOqj4uloxyo+Tl4VNlmgCa1o/lZrkIwlkcTJWkcYzaqZgzas+Ptv4KGOEUgqZuD+ha0UiCyP4HBzyqqoL1EOYAi0afZClewv1rqRw0/rrrq3dPrFsHgccb3+AAAAA=" data-src="./previews/fogbound-play.webp" alt=""></picture></button><section><small>05 / Horror</small><h2>Fogbound Ferry</h2><p>Sixty passengers, only 24 bunks. Includes sudden sounds.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/fogbound-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/fogbound-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/fogbound-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
 <article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/last-lift-play.avif"><img width="320" height="480" decoding="async" data-original="posters/last-lift-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgqk2pJaQiKqwBIB0JYwCsABZzyj7PSF/39YFNQ/YvRq+yu8UYn6YCDl88OmAAAP7yqbYb+NvauSr/ypGUSCbzF1cSK/gj0mCFNg/6wzITB8kRIVjzHKEe8u17qAwM+Xgd+tS/bcnByklwZIZjEi7Q2xkv4xNirUdHpfVp4HB5VUS1SiPnMKNKbsBhxbapPXRpYHCmFfR6PafMO/yt8n0ceWfWvn8wJRzQeeYZ3QHS+aTrEkONKbDAGmKOj+sYAAA=" data-src="./previews/last-lift-play.webp" alt=""></picture></button><section><small>06 / Rescue</small><h2>The Last Lift</h2><p>Watch the hallway and decide when to close the doors.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/last-lift-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/last-lift-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/last-lift-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
-<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/echo-loop-play.avif"><img width="320" height="480" decoding="async" data-original="posters/echo-loop-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgq0+pJSOiKrgMASAdCWUAvdGM0E6ULXEG+quXGvz3IM12YJ54q+LnmshrYXaAAP7xgY2nMgnoKxhbpAbyEtNLlQenBzaqf3jo1SgTCgpKpQ+X5AIbh0TuvZZoJtUiii0mPLDch1ju12rH9ZRDxn7/EfmasQx/gILgsR+t7tVEPwZVrEJ9NmHwKG1Hr2qHcLHoPkgReGXtAG0C7D+iJlgl6wZBaHZKAnEvv7H0XRhx5wphQezI1uWY8A251QAAAAA=" data-src="./previews/echo-loop-play.webp" alt=""></picture></button><section><small>07 / Mystery</small><h2>The Second Knock</h2><p>Echo, chapter one. Put on headphones and listen at the door.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/echo-loop-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/echo-loop-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/echo-loop-play/?lang=en&amp;game=en">How to play</a></div></div></section></article></div></div></main><aside>No installation needed. Choose Play now to start, or How to play for instructions.</aside><footer><span id="arcade-footer">Online Arcade</span> <a href="https://github.com/luwenjieph-cyber/wenjie-games">GitHub ↗</a></footer>
+<article><button class="poster" type="button" aria-haspopup="dialog"><picture><source type="image/avif" data-srcset="./previews/echo-loop-play.avif"><img width="320" height="480" decoding="async" data-original="posters/echo-loop-play.webp" src="data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAwBgCdASoYACQAPulgq0+pJSOiKrgMASAdCWUAvdGM0E6ULXEG+quXGvz3IM12YJ54q+LnmshrYXaAAP7xgY2nMgnoKxhbpAbyEtNLlQenBzaqf3jo1SgTCgpKpQ+X5AIbh0TuvZZoJtUiii0mPLDch1ju12rH9ZRDxn7/EfmasQx/gILgsR+t7tVEPwZVrEJ9NmHwKG1Hr2qHcLHoPkgReGXtAG0C7D+iJlgl6wZBaHZKAnEvv7H0XRhx5wphQezI1uWY8A251QAAAAA=" data-src="./previews/echo-loop-play.webp" alt=""></picture></button><section><small>07 / Mystery</small><h2>The Second Knock</h2><p>Echo, chapter one. Put on headphones and listen at the door.</p><div class="links" data-source="https://github.com/luwenjieph-cyber/echo-loop-play"><a class="play-link" href="https://luwenjieph-cyber.github.io/echo-loop-play/game.html?lang=en">Play now</a><div class="utility"><a class="how-link" href="https://luwenjieph-cyber.github.io/echo-loop-play/?lang=en&amp;game=en">How to play</a></div></div></section></article>
+<div id="cat-cafe" role="article" aria-labelledby="pet-name">
+ <a class="pet-room" tabindex="-1" aria-hidden="true" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/program.html?lang=en-NZ#windows"><img loading="lazy" decoding="async" width="404" height="432" src="./previews/cat-cafe-pet0.webp" alt=""></a>
+ <div class="pet-info">
+  <small id="pet-category">08 / Desktop &amp; mobile pet</small>
+  <h2><a class="pet-title" href="https://luwenjieph-cyber.github.io/wenjie-portfolio/program.html?lang=en-NZ#windows"><span id="pet-name">Cat Café</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h2>
+  <p id="pet-description">Your kitten builds while you focus. Take a break to fish or run a seaside café.</p>
+  <div class="pet-downloads">
+   <a href="https://github.com/luwenjieph-cyber/cat-cafe-cats/releases/latest/download/CatCafe.exe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="pet-windows">Windows · Portable</span></a>
+   <a href="https://github.com/luwenjieph-cyber/cat-cafe-cats/releases/download/android-v1.0.1/CatCafe-1.0.1-Android.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="pet-android">Android · Preview</span></a>
+  </div>
+  <span class="pet-wait" id="pet-status">iOS · Awaiting review</span>
+ </div>
+</div>
+</div></div></main><aside>Choose Play now for browser games. For Cat Café, download the version for your device.</aside><footer><span id="arcade-footer">Online Arcade</span> <a href="https://github.com/luwenjieph-cyber/wenjie-games">GitHub ↗</a></footer>
 <dialog id="gallery" aria-labelledby="caption"><div class="stage"><img id="art" alt=""><div class="rail"><span id="caption" aria-live="polite"></span><div class="tools"><button type="button" id="back">←</button><button type="button" id="next">→</button><button type="button" id="close">×</button></div></div>
 <p id="poster-note"></p>
 <div class="poster-actions"><a id="poster-play"></a><a id="poster-how"></a><button type="button" class="icon-btn" id="poster-share"></button></div>
@@ -385,7 +426,7 @@ header .switch{flex-wrap:nowrap;justify-self:end}
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('./',location.href),version='a32ad96b46453f306c2b';
+  const base=new URL('./',location.href),version='d178f67718f47e47d47a';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
@@ -520,6 +561,108 @@ const arcadeLabels={
   "Um jogador"
  ]
 };
+const cafeStrings={
+ "en": [
+  "Cat Café",
+  "Desktop & mobile pet",
+  "Your kitten builds while you focus. Take a break to fish or run a seaside café.",
+  "Portable",
+  "Preview",
+  "iOS · Awaiting review",
+  "View Cat Café",
+  "Choose Play now for browser games. For Cat Café, download the version for your device."
+ ],
+ "zh": [
+  "猫咖",
+  "桌面 / 手机宠物",
+  "你专注时，栗团戴上小黄帽砌砖。休息时，带它钓鱼、开店、收集旅行明信片。",
+  "免安装",
+  "预览版",
+  "iOS · 等待审核",
+  "查看猫咖",
+  "网页游戏可点「立即试玩」。猫咖请按设备选择下载版本。"
+ ],
+ "zh-Hant": [
+  "貓咖",
+  "桌面 / 手機寵物",
+  "你專注時，栗團戴上小黃帽砌磚。休息時，帶牠釣魚、開店、收集旅行明信片。",
+  "免安裝",
+  "預覽版",
+  "iOS · 等待審核",
+  "查看貓咖",
+  "網頁遊戲可按「立即試玩」。貓咖請依裝置選擇下載版本。"
+ ],
+ "es": [
+  "Café Gatuno",
+  "Mascota de escritorio y móvil",
+  "Castaña pone ladrillos mientras te concentras. En tu descanso, abre la cafetería o ve a pescar.",
+  "Portátil",
+  "Versión previa",
+  "iOS · En espera de revisión",
+  "Ver Café Gatuno",
+  "Elige «Jugar ahora» para los juegos de navegador. Descarga Café Gatuno para tu dispositivo."
+ ],
+ "de": [
+  "Katzencafé",
+  "Haustier für PC und Handy",
+  "Dein Kätzchen mauert, während du dich konzentrierst. In der Pause geht ihr angeln oder öffnet euer Café.",
+  "Portabel",
+  "Vorschau",
+  "iOS · Wartet auf Prüfung",
+  "Katzencafé ansehen",
+  "Browser-Spiele starten mit „Jetzt spielen“. Für das Katzencafé wähle den passenden Download."
+ ],
+ "fr": [
+  "Café des chats",
+  "Compagnon sur ordinateur et mobile",
+  "Ton chaton pose des briques pendant que tu te concentres. À la pause, partez pêcher ou ouvrez votre café.",
+  "Portable",
+  "Aperçu",
+  "iOS · En attente de validation",
+  "Voir le Café des chats",
+  "Choisis « Jouer » pour les jeux en ligne. Pour le Café des chats, télécharge la version adaptée à ton appareil."
+ ],
+ "ja": [
+  "猫カフェ",
+  "デスクトップ・スマホペット",
+  "集中している間は、子猫がレンガを積みます。休憩中は一緒に釣りやカフェ経営を楽しめます。",
+  "インストール不要",
+  "プレビュー版",
+  "iOS · 審査待ち",
+  "猫カフェの詳細",
+  "ブラウザーゲームは「今すぐ遊ぶ」から。猫カフェはお使いの端末に合わせてダウンロードしてください。"
+ ],
+ "ko": [
+  "고양이 카페",
+  "PC와 모바일 반려동물",
+  "집중하는 동안 고양이가 벽돌을 쌓아요. 쉴 때는 함께 낚시를 하거나 카페를 열어 보세요.",
+  "설치 없이 실행",
+  "미리 보기",
+  "iOS · 심사 대기 중",
+  "고양이 카페 보기",
+  "웹 게임은 ‘바로 플레이’를 누르세요. 고양이 카페는 기기에 맞는 버전을 내려받으세요."
+ ],
+ "pt": [
+  "Café dos Gatos",
+  "Mascote para computador e celular",
+  "Enquanto você se concentra, o gatinho assenta tijolos. Na pausa, saiam para pescar ou abram o café.",
+  "Portátil",
+  "Prévia",
+  "iOS · Aguardando análise",
+  "Ver o Café dos Gatos",
+  "Use “Jogar agora” nos jogos de navegador. Para o Café dos Gatos, baixe a versão do seu dispositivo."
+ ]
+};
+function showPet(lang){
+ const [name,category,description,portable,preview,review,label,note]=cafeStrings[lang]||cafeStrings.en;
+ const target=new URL('../wenjie-portfolio/program.html',location.href);
+ target.searchParams.set('lang',lang.startsWith('zh')?'zh-Hans':lang==='es'?'es':'en-NZ');
+ target.hash='windows';
+ for(const link of document.querySelectorAll('#cat-cafe .pet-room, #cat-cafe .pet-title'))link.href=target.href;
+ document.querySelector('#cat-cafe .pet-title').setAttribute('aria-label',label);
+ for(const [id,value] of [['pet-name',name],['pet-category','08 / '+category],['pet-description',description],['pet-windows','Windows · '+portable],['pet-android','Android · '+preview],['pet-status',review]])document.getElementById(id).textContent=value;
+ document.querySelector('aside').textContent=note;
+}
 function showZones(lang){
  const brand=document.querySelector('.party-title');
  brand.lang=lang.startsWith('zh')?lang:'en';
@@ -874,7 +1017,7 @@ function show(save){
  document.querySelector('.contact-name').title=aboutLabels[lang];
  document.getElementById('feedback-prompt').textContent=feedbackCopy[lang][0];
  menu.setAttribute('aria-label',feedbackCopy[lang][1]);
- document.querySelector('h1').textContent=title;document.querySelector('.controls label').textContent=prompt;document.querySelector('aside').textContent=actions().note;
+ document.querySelector('h1').textContent=title;document.querySelector('.controls label').textContent=prompt;showPet(lang);
  showZones(lang);
  cards.forEach(card=>{
  const {el,i}=card;
