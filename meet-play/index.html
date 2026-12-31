@@ -1621,6 +1621,893 @@ body:is([data-game=harbor],[data-game=star],[data-game=flight],[data-game=twenty
 }
 @media(max-width:345px){.bbGame .bbPlot span{font-size:9px}.bbGame .bbPlot strong{font-size:10px}}
 </style>
+<style id="play-scenes">
+/* Game art occupies the viewport. The room and the rest of the arcade keep their existing layout. */
+body[data-scene][data-mode][data-game]{
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --pad:clamp(10px,2.8vmin,28px);--control:clamp(44px,9vmin,58px);
+  margin:0;padding:0;max-width:none;overflow:hidden;overscroll-behavior:none;
+  height:100vh;height:100dvh;min-height:0;background:#0e3556;isolation:isolate;
+}
+body[data-scene][data-mode][data-game]>header{
+  position:fixed;inset:max(var(--pad),var(--safe-t)) max(var(--pad),env(safe-area-inset-right)) auto max(var(--pad),env(safe-area-inset-left));
+  width:auto;height:var(--control);min-height:0;max-width:none;padding:0;margin:0;z-index:10;pointer-events:none;
+}
+body[data-scene] #tools{margin:0;display:flex;align-items:center;justify-content:center;gap:0}
+body[data-scene][data-game]>header :is(#home,#tools .round){
+  position:relative;text-shadow:none;display:grid;place-content:center;pointer-events:auto;max-width:none;
+  color:var(--control-ink,#262342);background:var(--surface-top,linear-gradient(#fff3df,#f4cba5));
+  width:var(--control);height:var(--control);min-height:44px;min-width:44px;padding:0;margin:0;
+  border:1.5px solid var(--control-line,#ffffffe0);border-radius:50%;
+  box-shadow:inset 0 2px 1px #ffffff69,inset 0 -3px 4px #35150247,0 3px 1px #331d2233,0 4px 8px #07183244;
+  transition:filter .16s,scale .16s;transform:none
+}
+body[data-scene][data-game]>header button:active{scale:.92}
+body[data-scene] header #tools .round .ico,body[data-scene] #home .ps-symbol{width:calc(var(--control)*.57);height:calc(var(--control)*.57);filter:drop-shadow(0 1px 1px #0002)}
+#app .playSet{
+  font:650 16px/1.18 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  letter-spacing:normal;color:#fff8df;font-variant-numeric:tabular-nums;text-wrap:pretty;
+  margin:0;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;
+  display:grid;place-items:center;isolation:isolate;padding:0;max-width:none;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+.ps-scene{position:relative;height:100%;container-type:inline-size;min-width:0}
+.ps-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+.ps-symbol{display:block;width:1.28em;height:1.28em;flex:none}
+#app .playSet button{font-family:inherit;line-height:1.16;letter-spacing:normal;-webkit-touch-callout:none}
+#app .playSet button:disabled{opacity:1;transform:none}
+body[data-scene] button:focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 5px #093751}
+.ps-guests,.ps-local{display:flex;align-items:center;justify-content:center;position:absolute;gap:4cqw;z-index:4}
+.ps-guests{top:0;left:50%;translate:-50% 0}
+.ps-local{bottom:0;left:50%;translate:-50% 0}
+.ps-seat{display:flex;gap:0;flex:none;position:relative;border-radius:100vw;background:none;line-height:1}
+.ps-portrait,.ps-face{flex:none;display:block;position:relative;width:var(--avatar);height:var(--avatar);border-radius:50%;padding:0}
+.ps-portrait{
+  background:var(--seat);border:1.5px solid #fffb;box-shadow:0 .6vmin .2vmin #1b101642,0 .9vmin 2vmin #07183245;
+  transition:scale .16s;
+}
+.ps-face{background:url("./media/play-friends.webp") var(--fx) var(--fy) / 342.0935% 228.062% no-repeat}
+.ps-portrait .ps-face{width:100%;height:100%;box-shadow:inset 0 -2px 4px #0004,inset 0 1px 1px #ffffffe6}
+.ps-id{position:absolute;bottom:-4%;right:-4%;width:clamp(15px,4.5cqw,24px);aspect-ratio:1;display:grid;place-content:center;border-radius:50%;color:white;background:#152741;border:1.5px solid #fffb;font-size:clamp(10px,2.7cqw,15px);font-weight:800}
+.ps-seat.is-turn .ps-portrait,.ps-die.is-lit .ps-pad,.ps-plot.lit::before,.ps-plane.available::before{
+  box-shadow:0 0 0 2px #fffade,0 0 0 4px #ffbd29,0 0 8px 5px #ffde39,0 0 21px 6px #ff9821cd;
+}
+.ps-seat.is-turn .ps-portrait::after,.ps-plane.available::after,.ps-die.is-lit .ps-pad::before{
+  content:"";position:absolute;inset:-4px;pointer-events:none;border-radius:50%;
+  border:2px solid #fffb46;box-shadow:0 0 10px 3px #ffbf00;animation:ps-pulse 1.7s ease-out infinite
+}
+.ps-seat.is-turn .ps-portrait::before{
+  content:"";position:absolute;z-index:1;top:-4%;right:7%;width:17%;aspect-ratio:1;
+  background:#fffcd2;clip-path:polygon(50% 0,60% 37%,100% 50%,60% 63%,50% 100%,40% 63%,0 50%,40% 37%);animation:ps-wink 1.35s ease-in-out infinite
+}
+@keyframes ps-pulse{0%{scale:.95;opacity:0}24%{opacity:.95}100%{scale:1.2;opacity:0}}
+@keyframes ps-wink{0%,100%{scale:.7;rotate:-12deg}50%{scale:1.25;rotate:14deg}}
+.ps-seat:active .ps-portrait{scale:.95}
+.ps-coin{
+  display:grid;position:relative;place-items:center;background:linear-gradient(135deg,#c16b06,#ffc312 60%,#ffa700);
+  width:1em;height:1em;border-radius:50%;box-shadow:inset 0 0 .06em .11em #ffc331,inset 0 0 .08em .14em #bc5c02,
+  0 .05em 0 #a8510c,0 .12em .16em #522d0959;border:1px solid #ffefad;color:#fff29f;flex:none;
+}
+.ps-coin .ps-symbol{width:72%;height:72%;filter:drop-shadow(0 1px 1px #ba520c)}
+.ps-die{
+  --size:18cqw;--r:calc(var(--size)/2);--edge:calc(var(--size)*1.58);
+  width:var(--edge);height:var(--edge);position:absolute;display:grid;place-items:center;
+  border-radius:50%;padding:0;z-index:3;-webkit-tap-highlight-color:transparent;perspective:1400px;
+}
+.ps-pad{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.ps-die.is-lit .ps-pad::after{
+  content:"";position:absolute;inset:6%;border-radius:50%;background:conic-gradient(transparent 0 8%,#fffce2 11% 19%,transparent 22% 33%,#fffce2 36% 44%,transparent 47% 58%,#fffce2 61% 69%,transparent 72% 83%,#fffce2 86% 94%,transparent 97%);
+  mask-image:radial-gradient(circle closest-side,transparent 94%,#000 96%);animation:ps-spin 4s linear infinite
+}
+@keyframes ps-spin{to{rotate:360deg}}
+.ps-cube{
+  width:var(--size);height:var(--size);display:block;position:relative;border-radius:21%;
+  transform-style:preserve-3d;transform:rotateX(var(--ax)) rotateY(var(--ay));pointer-events:none;
+}
+.ps-cube>span,.ps-takeoff>i{
+  display:grid;place-items:center;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12%;
+  background:linear-gradient(147deg,#fffefa,#fff2db 76%,#f1c49e);border-radius:21%;
+}
+.ps-cube>span{
+  position:absolute;inset:0;backface-visibility:hidden;
+  box-shadow:inset 0 2px 1px #fff, inset 0 -.45cqw .5cqw #f1ceab,inset .7cqw 1cqw 2.8cqw #fff8,
+    0 2cqw 0 #cd966c,0 2.7cqw .9cqw #341c1040,0 3.5cqw 2cqw #240f1755
+}
+.ps-cube>span>i,.ps-takeoff i i{border-radius:50%;display:block;width:66%;aspect-ratio:1;background:#1c2447;box-shadow:inset 0 .4cqw .4cqw #0008,0 1px #fff}
+.ps-face-1{transform:translateZ(var(--r))}
+.ps-face-2{transform:rotateY(90deg) translateZ(var(--r))}
+.ps-face-3{transform:rotateX(-90deg) translateZ(var(--r))}
+.ps-face-4{transform:rotateX(90deg) translateZ(var(--r))}
+.ps-face-5{transform:rotateY(-90deg) translateZ(var(--r))}
+.ps-face-6{transform:rotateY(-180deg) translateZ(var(--r))}
+/* Only the rolled face participates in the final paint. This avoids flattened 3D faces in WebKit. */
+.ps-cube:not(.rolling){transform:none;transform-style:flat}
+.ps-cube:not(.rolling)>span{display:none}
+.ps-cube:not(.rolling)>.top-face{display:grid;transform:none}
+.ps-cube.rolling>span{-webkit-backface-visibility:hidden}
+.ps-die:enabled:active{scale:.95}
+.ps-die:enabled .ps-cube{animation:ps-ready 2s ease-in-out infinite}
+@keyframes ps-ready{0%,65%,100%{translate:0 -3%}81%{translate:0 -9%}}
+.ps-choice{
+  --button-shadow:#a5640e;--edge-color:#ffefb2;
+  flex:none;display:flex;align-items:center;justify-content:center;gap:.42em;
+  border-radius:100px;min-height:46px;padding:.62em .95em;
+  line-height:1.16;transition:filter .16s,translate .16s,scale .16s;
+  border:2px solid var(--edge-color);color:#48200b;text-align:center;text-wrap:balance;
+  box-shadow:inset 0 2px 2px #ffffffe0,inset 0 -4px 5px #98360038,0 .24em 0 var(--button-shadow),0 .36em .55em #0612196e
+}
+.ps-gold{background:linear-gradient(#fff7bd,#ffdf6b 39%,#ffbe26)}
+.ps-water{--edge-color:#62bbbe;--button-shadow:#023541;color:#fff8e9;background:linear-gradient(#137883,#07515e 60%,#034351);box-shadow:inset 0 1px #b7e7edbd,0 .24em 0 var(--button-shadow),0 .36em .55em #0612196e}
+.ps-green{--edge-color:#e8c073;--button-shadow:#653f18;color:#fff1cd;background:linear-gradient(#127b62,#015945 60%,#00372a)}
+.ps-choice:enabled:active{translate:0 2px;scale:.98}
+.playSet .ps-choice:disabled{filter:saturate(.48) brightness(.8)}
+@media(hover:hover){
+ .ps-choice:enabled:hover,body[data-scene] #home:hover,body[data-scene] #tools button:hover{filter:brightness(1.09)}
+ .ps-seat:hover .ps-portrait{scale:1.05}
+}
+body[data-scene] #panel{max-width:min(94vw,28rem);color:#242835;border-radius:24px;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+body[data-scene] #panel::backdrop{background:#05162f94;backdrop-filter:blur(5px)}
+body[data-scene] #panel:is(:has(.ps-menu),:has(.rule)) .secondaryText,.ps-replay .secondaryText{display:none}
+.ps-menu{color:#242835}
+.ps-round{margin:4px 0 16px;color:#54495e;font-size:14px;display:block;text-align:center}
+.ps-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.ps-menu-grid button{background:#f4e8cf;color:#393045;font-size:15px;line-height:1.3;padding:10px;border-radius:13px;min-height:56px;font-weight:750}
+.ps-menu .ps-choice{width:100%;font-size:18px;margin:16px 0 4px}
+.ps-cover{position:absolute;z-index:8;inset:0;display:grid;place-items:center;background:#091c3c7a;backdrop-filter:blur(5px)}
+.ps-summary{
+  position:relative;text-align:center;display:flex;flex-direction:column;align-items:stretch;
+  width:min(90vw,410px);background:#fff6e1;border:2px solid #f9d084;color:#332744;
+  border-radius:24px;box-shadow:0 5px #b57436,0 12px 30px #04112d70;overflow:auto;
+  padding:20px;max-height:calc(100dvh - 36px - var(--safe-t) - var(--safe-b));overscroll-behavior:contain;
+}
+.ps-summary h2{font-size:clamp(20px,5vw,26px);margin:4px 0 12px;line-height:1.3}
+.ps-summary p{margin:0 0 10px}
+.ps-hide{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:50%;color:#43334b;z-index:1}
+.ps-champs{--avatar:clamp(32px,12vw,64px);display:flex;justify-content:center;align-items:center;gap:4px;max-width:86%;align-self:center;margin-bottom:6px}
+.ps-champs .ps-face{flex:0 1 var(--avatar);height:auto;aspect-ratio:1;box-shadow:0 0 0 2px #ffd477,0 4px 9px #17102f3d}
+.ps-summary .prepared,.ps-menu .prepared{background:none;color:#382d40;margin:4px 0;box-shadow:none;border:0;padding:0}
+.ps-summary .prepared p{color:#493954;font-size:14px}
+.ps-replay{margin-top:12px}
+.ps-replay .primary,.ps-replay .alt{width:100%;min-height:48px;color:#331e22;font-size:18px}
+.ps-replay .textBtn{width:100%;color:#54475c;min-height:44px;margin:8px 0 0}
+.ps-scores{display:grid;gap:6px;--avatar:34px}
+.ps-line{padding:6px 8px;display:grid;grid-template-columns:var(--avatar) auto 1fr;align-items:center;text-align:left;gap:6px;font-size:14px;border-radius:10px;background:#eee4ce}
+.ps-line.won{background:#ffdf87}
+.ps-line>span:not(.ps-face){text-align:right;padding:0;font-size:13px}
+.ps-line .ps-symbol{width:17px;height:17px;display:inline-block;vertical-align:middle}
+.ps-ranks{grid-column:1/-1;overflow-wrap:anywhere}
+.ps-log{font-size:14px;color:#42334a;line-height:1.55;text-align:left;margin-top:12px}
+.ps-log b{font-size:15px}
+.ps-return-results{position:absolute;z-index:7;bottom:max(16px,var(--safe-b));right:5%;font-size:16px}
+@media(prefers-reduced-motion:reduce){
+ .playSet *,.playSet *::before,.playSet *::after,body[data-scene]>header *{transition:none!important;animation:none!important}
+}
+/* The sky, playing surface and recessed dice pad are one static piece. Only foreground objects move. */
+.scene-flight{background:#2599ec url("./media/play-panorama.webp") 50% 50% / cover no-repeat}
+.scene-flight .ps-scene{width:min(100%,56dvh);--avatar:min(23.4cqw,11.3dvh)}
+.ps-flight-map{
+ position:absolute;inset:50% auto auto 0;translate:0 -50%;width:100%;height:max(216.177cqw,100%);
+ background:url("./media/play-sky.webp") center center / 100% 100% no-repeat
+}
+.ps-air{position:absolute;left:0;top:20.6074%;width:100%;height:47.668%}
+.scene-flight .ps-guests{top:max(calc(var(--safe-t) + 4px),calc(50% - 101cqw));left:50%}
+.scene-flight .ps-guests[data-count="2"],.scene-flight .ps-guests[data-count="3"]{--avatar:min(17cqw,9.2dvh);top:max(calc(var(--safe-t) + 6px),calc(50% - 98cqw))}
+.scene-flight .ps-guests[data-count="3"]{gap:3cqw}
+.scene-flight .ps-local{bottom:max(var(--safe-b),calc(50% - 98.4cqw),1.6dvh);--avatar:clamp(47px,min(25cqw,calc(100dvh - 159cqw)),12.4dvh)}
+.scene-flight .ps-die{left:49.6%;top:75.8%;translate:-50% -50%;--size:17.8cqw;--edge:31.5cqw}
+.scene-flight .ps-takeoff{position:absolute;top:75.8%;left:70%;translate:0 -50%;display:flex;align-items:center;justify-content:center;
+ gap:1.4cqw;padding:1.5cqw 2.3cqw;background:#113d69d9;color:#fff6dc;box-shadow:0 3px 8px #00275145;border-radius:100vw;
+ animation:ps-hint-in .35s ease-out;pointer-events:none}
+.scene-flight .ps-takeoff>i{flex:none;height:5.5cqw;padding:.56cqw;width:5.5cqw;aspect-ratio:1;color:#143252}
+.ps-takeoff .ps-symbol{width:6cqw;height:6cqw}
+.scene-flight .ps-takeoff{left:68.5%}
+.fz-rolls{position:absolute;left:21%;top:75.8%;translate:-50% -50%;display:flex;align-items:center;gap:1.2cqw;
+ padding:1.6cqw 2cqw;border-radius:20cqw;background:#103553cf;pointer-events:none}
+.fz-rolls i{width:2.4cqw;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #fff8;background:#045186}
+.fz-rolls .on{background:#ffda4b;box-shadow:0 0 6px 1px #ffdc51}
+@media(orientation:landscape){.scene-flight .fz-rolls{left:calc(75cqw + 25vw);top:55%;scale:.78}}
+#app .artCard[data-kind=flight] .illustration{background-image:url("./media/play-sky.webp");background-position:center 37%;background-size:cover}
+.fz-seats{display:grid;gap:10px;margin-top:18px}
+#panel .fz-seats .boardPick{display:flex;align-items:center;gap:12px;justify-content:flex-start;padding:12px;margin:0}
+.fz-seats button span{display:flex;flex:1;flex-direction:row;gap:6px}
+.fz-seats button b{font-size:20px;font-weight:800;line-height:1}
+.fz-seats button:hover{background:#ffeda2}
+.fz-chip{flex:none;display:block;width:clamp(28px,9vw,41px);aspect-ratio:1;border-radius:50%;
+ background:url("./media/play-friends.webp") 4.65% 7.56%/342.09% 228.06% no-repeat;box-shadow:0 2px 2px #29203844}
+.fz-chip[data-team="1"]{background-position:49.5% 8%}
+.fz-chip[data-team="2"]{background-position:94.7% 7.75%}
+.fz-chip[data-team="3"]{background-position:4.55% 91.7%}
+@keyframes ps-hint-in{from{opacity:0;scale:.8}}
+.ps-landed{position:absolute;display:flex;align-items:center;justify-content:center;gap:2px;bottom:-5%;pointer-events:none}
+.ps-landed .ps-symbol{width:min(5.5cqw,3dvh);height:auto;color:#ffe54c;filter:drop-shadow(0 1px 1px #7e3900) drop-shadow(0 1px #764222)}
+.ps-fast{position:absolute;translate:-50% -50%;width:4.8%;height:4.7%;pointer-events:none;
+ background:repeating-linear-gradient(-45deg,#fff7 0 10%,transparent 10% 26%);border-radius:21%}
+.ps-inlay{position:absolute;translate:-50% -50%;width:6.1%;height:5.95%;pointer-events:none;
+ border-radius:20%;background:linear-gradient(145deg,#ffe966,#ffda2c 60%,var(--color));
+ box-shadow:inset 0 1px 0 #fff7e0,inset 0 -.5cqw .25cqw #c77910,0 .2cqw .45cqw #ad4f0c99}
+.ps-plane,.ps-light,.ps-destination{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;padding:0}
+.ps-plane{z-index:2;display:grid;place-items:center;width:8.3%;background:none;border:0;overflow:visible}
+.ps-plane.parked{width:12.8%}
+.ps-plane:disabled{pointer-events:none}
+.ps-plane.available{z-index:4}
+.ps-plane.chosen,.ps-plane:hover{z-index:5}
+.ps-plane.available::before{content:"";position:absolute;inset:0;border-radius:50%;background:#ffdf7c73}
+.ps-plane.available:not(.chosen)::after{animation-delay:.2s}
+.ps-plane.chosen::before{background:#ffa71aaf}
+.ps-jet{
+ display:block;aspect-ratio:1;position:absolute;top:50%;left:50%;translate:-50% -50%;
+ width:150%;background:url("./media/play-planes.webp") var(--x,0%) var(--y,0%) / 200% 200% no-repeat;
+ filter:drop-shadow(.2cqw .7cqw .45cqw #2f131463);pointer-events:none
+}
+.ps-plane[data-color="1"]{--x:100%}
+.ps-plane[data-color="2"]{--x:100%;--y:100%}
+.ps-plane[data-color="3"]{--y:100%}
+.ps-plane.parked .ps-jet{width:127%}
+.ps-plane.chosen:not(.parked) .ps-jet{width:174%;filter:drop-shadow(.2cqw .9cqw .55cqw #2f131482)}
+.ps-plane.available:hover .ps-jet,.ps-plane.available:focus-visible .ps-jet{scale:1.08}
+.ps-plane.available:active .ps-jet{scale:.9}
+.ps-plane.available:not(.parked){width:9.5%}
+.ps-plane.available.parked{width:13.5%}
+.ps-plane b{position:absolute;bottom:-18%;right:-28%;padding:0 .36em;line-height:1.4;color:#fff;
+ background:#192e52;border:1px solid white;border-radius:1em;font-size:clamp(10px,2.7cqw,17px);white-space:nowrap;pointer-events:none}
+.ps-ghost{z-index:7;pointer-events:none}
+.ps-ghost .ps-jet{width:167%}
+.ps-light{width:2%;pointer-events:none;background:#fffde6;box-shadow:0 0 .7cqw .25cqw #ffe53b,0 0 3cqw 1.5cqw #ffaf22e6;z-index:3;
+ animation:ps-route .18s cubic-bezier(.16,.8,.28,1) calc(42ms*var(--step)) backwards}
+@keyframes ps-route{from{opacity:0;scale:.6}}
+.ps-destination{width:max(10.1%,40px);background:none;z-index:5;isolation:isolate}
+.ps-destination i{width:5.8cqw;aspect-ratio:1;border-radius:50%;border:.64cqw solid #fff8bb;box-shadow:0 0 0 .35cqw #f9b302,0 0 4cqw 1cqw #ffce2e,inset 0 0 1cqw .2cqw #ffac24;background:#ffb82780}
+.ps-destination i::after{content:"";position:absolute;inset:19%;border:.35cqw solid white;border-radius:50%;animation:ps-pulse 1.4s ease-out infinite}
+.ps-destination.same i{width:9.7cqw;background:none}
+.ps-destination:hover i{background:#fffac3}
+.ps-hop{position:absolute;pointer-events:none;inset:0;width:100%;height:100%;z-index:2;overflow:visible;filter:drop-shadow(0 1px 3px orange)}
+.ps-hop path{fill:none;stroke:#fffb93;stroke-width:.9;stroke-dasharray:1 2;stroke-linecap:round}
+@media(max-aspect-ratio:46/100){
+ .scene-flight .ps-guests{top:max(3dvh,var(--safe-t))}
+ .scene-flight .ps-local{bottom:max(4dvh,var(--safe-b))}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:54/100){
+ .scene-flight .ps-guests{--avatar:min(16cqw,8.8dvh);top:max(var(--safe-t),1.5dvh)}
+ .scene-flight .ps-local{--avatar:9.2dvh;bottom:max(1.1dvh,var(--safe-b))}
+ .scene-flight .ps-flight-map{top:49%}
+}
+body[data-scene=harbor]{--surface-top:linear-gradient(#12647b,#06354a);--control-ink:#fffeea;--control-line:#8fc7c4}
+.scene-harbor{background:#00879b}
+.scene-harbor::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url("./media/play-port.webp") 50% 100%/100% 330%;filter:brightness(.93)
+}
+.scene-harbor .ps-scene{width:min(100%,58dvh);--avatar:14cqw;--tag:clamp(12px,4.2cqw,24px)}
+.ps-port-map{position:absolute;width:100%;height:100%;background:url("./media/play-port.webp") center/100% 100% no-repeat}
+.ps-city{position:absolute;top:20.567%;left:0;width:100%;height:45.54%}
+.ps-plot{
+  position:absolute;translate:-50% -50%;border-radius:21%;width:12.48%;height:13%;
+  z-index:1;border:0;overflow:visible;transition:background .18s;isolation:isolate
+}
+.ps-plot:hover,.ps-plot[aria-pressed=true]{background:#fff3}
+.ps-plot:focus-visible{z-index:6}
+.ps-plot::before{content:"";display:block;position:absolute;inset:1%;border-radius:19%;border:.55cqw solid transparent}
+.ps-plot.paired::before{border-color:#fff9ce;outline:.36cqw dashed #c68924;outline-offset:-.8cqw}
+.ps-plot.lit{z-index:3}
+.ps-plot.lit::before{border-color:#fff8b2}
+.ps-plot.linked .ps-deed{box-shadow:0 0 0 .55cqw #ffe054,0 .45cqw .9cqw #482d03ab}
+.ps-deed{
+  display:flex;align-items:center;justify-content:center;position:absolute;bottom:1%;left:2%;z-index:3;
+  width:46%;height:28%;min-height:10px;background:var(--seat);color:#fff;
+  border:1px solid #fffde1;border-radius:30px;box-shadow:0 .45cqw .9cqw #210b034d;pointer-events:none
+}
+.ps-deed .ps-symbol{width:52%;height:78%;filter:drop-shadow(0 .25cqw .25cqw #21010085)}
+.ps-deed .ps-symbol:only-child{width:72%}
+.ps-pawn{
+  display:block;position:absolute;translate:-50% -50%;width:44%;aspect-ratio:3/4;
+  pointer-events:none;z-index:2;filter:drop-shadow(.2cqw .6cqw .32cqw #29150273)
+}
+.ps-pawn::before,.ps-pawn::after,.ps-pawn>i{
+  content:"";display:block;background:var(--seat);position:absolute;box-shadow:inset .16cqw .22cqw .45cqw #fff6,inset -.5cqw -.74cqw 1.3cqw #25070873;
+}
+.ps-pawn::before{z-index:3;border-radius:50%;width:81%;aspect-ratio:1;top:-2%;left:9%;
+  background:radial-gradient(ellipse at 28% 20%,#fff9,transparent 32%),var(--seat);border:.2cqw solid #fff5}
+.ps-pawn>i{width:93%;height:55%;border-radius:48% 48% 20% 20% / 88% 88% 32% 32%;top:37%;left:3%;z-index:1}
+.ps-pawn::after{width:100%;height:32%;border-radius:50%;bottom:1%;left:0;background:var(--seat)}
+.ps-plot:has(.ps-pawn:nth-of-type(3)) .ps-pawn{width:35%}
+.ps-lotinfo{
+  background:#072e3ff5;box-shadow:inset 0 1px 0 #fff2,0 7px 16px #11203385;border:1.5px solid #f3ddaa;
+  width:55%;min-height:40%;border-radius:5cqw;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:9;
+  display:flex;flex-direction:column;padding:3cqw 2cqw;gap:2.6cqw;color:#fff8de;font-size:clamp(13px,4cqw,23px);--avatar:6.4cqw
+}
+.ps-lotinfo strong{font-size:1.14em;display:flex;align-items:center}
+.ps-lotinfo span{display:flex;align-items:center;gap:1.5cqw;flex-wrap:wrap;justify-content:center}
+.ps-lotinfo>span>span+span{padding-left:1.5cqw;border-left:1px solid #fff6}
+.ps-lotinfo small{font-size:.86em;color:#bbe8ff;font-weight:600}
+.ps-lotinfo>.ps-symbol{position:absolute;top:6%;right:4%;opacity:.85;width:1em}
+.ps-lotinfo strong .ps-symbol{width:.8em;color:#ffe573}
+.scene-harbor .ps-guests{top:12.8%;translate:-50% -50%;gap:6cqw}
+.scene-harbor .ps-guests[data-count="3"]{gap:2cqw;--avatar:11.7cqw;--tag:clamp(11px,3.45cqw,21px)}
+.scene-harbor .ps-seat{display:flex;position:relative;gap:0;font-size:var(--tag);white-space:nowrap}
+.scene-harbor .ps-portrait{z-index:1}
+.ps-funds{
+  margin-left:-3cqw;padding:0 2.2cqw 0 4.6cqw;display:inline-flex;gap:1cqw;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#023745ef,#054955de);height:calc(var(--avatar)*.68);border-radius:30vw;
+  border:1px solid #63bcc1;box-shadow:0 2px 3px #02273428;color:#fff4dd;line-height:1;font-weight:850;
+}
+.ps-funds b{font-weight:850;letter-spacing:-.02em}
+.ps-seat.is-out .ps-portrait{filter:grayscale(1)}
+.ps-seat.is-out .ps-funds{font-size:.83em}
+.ps-change{
+  min-width:2.5em;text-align:center;line-height:1;padding:.22em .44em;position:absolute;right:0;
+  border-radius:999px;top:91%;font-size:.9em;z-index:6;background:#004548;color:#c4ff82;
+  box-shadow:0 2px 5px #09354060;animation:ps-money 1.45s ease-out forwards;pointer-events:none
+}
+.ps-change.loss{background:#861a35;color:#fff3e1}
+.ps-port-actions .ps-change{top:auto;bottom:92%}
+@keyframes ps-money{0%{scale:.68;opacity:.3}20%,75%{scale:1;opacity:1}100%{opacity:0}}
+.ps-round-count{position:absolute;top:max(3%,var(--safe-t));left:50%;translate:-50% 0;font-size:clamp(12px,3.1cqw,16px);font-weight:750;line-height:1;
+  color:#f4ffff;background:#00384299;border-radius:50px;padding:.4em 1em;white-space:nowrap}
+.ps-port-actions{
+  display:flex;position:absolute;left:0;width:100%;top:88%;translate:0 -50%;align-items:center;
+  justify-content:space-between;gap:2%;padding:0 2.7cqw;z-index:2;--avatar:14cqw;
+}
+.ps-port-actions .ps-local{position:relative;inset:auto;translate:none;flex:none}
+.ps-port-actions .ps-choice{
+  padding:.45em .52em;flex:0 1 22%;min-width:0;height:auto;min-height:clamp(46px,13cqw,78px);border-radius:7cqw;font-size:clamp(14px,4.3cqw,24px);
+  overflow-wrap:anywhere;font-weight:800;gap:1.3cqw;text-wrap:balance
+}
+.ps-port-actions .ps-purchase{flex:1;min-width:29%;font-size:clamp(15px,4.8cqw,26px)}
+.ps-port-actions .ps-purchase .ps-symbol{width:1em;height:1em}
+.ps-port-actions .ps-look-end{flex:0 1 52%;margin-inline:auto}
+.scene-harbor .ps-port-actions .ps-look-end{max-width:54%;margin-inline:auto}
+.ps-city .ps-roll-result{--size:11cqw;--edge:17cqw;left:50%;top:66%;translate:-50% -50%;pointer-events:none;z-index:6}
+.ps-port-actions .ps-choice{white-space:normal}
+.ps-port-actions .ps-die{--size:14.5cqw;--edge:22cqw;left:53%;top:50%;translate:-50% -50%}
+.ps-port-actions .ps-pad{background:radial-gradient(ellipse at 62% 44%,#044659 50%,#01202e 80%);border:.85cqw solid #e5c586;box-shadow:0 1cqw 1.8cqw #00445687,inset 0 1cqw 2cqw #032c3d}
+.ps-dock{
+  background:url("./media/play-pier.webp") center/100% 100% no-repeat;position:absolute;top:74.25%;
+  left:50%;width:96%;height:15.2%;translate:-50% -50%;display:flex;align-items:center;
+  justify-content:space-evenly;padding:0 4.2% 1.1% 30.7%;gap:1.5cqw;filter:drop-shadow(0 1cqw .7cqw #05212f44);
+  color:#48220a;text-shadow:0 1px #fff9;pointer-events:none
+}
+.ps-dock strong{font-weight:850;line-height:1.07;font-size:clamp(15px,5.45cqw,30px);letter-spacing:-.05em}
+.ps-dock span{display:flex;align-items:center;gap:1.2cqw;font-size:clamp(11px,3.65cqw,21px);font-weight:800;line-height:1.14;max-width:55%;font-variant-numeric:tabular-nums}
+.ps-dock .ps-coin{width:1.08em;height:1.08em}
+.ps-transaction{
+ position:absolute;top:72%;left:50%;translate:-50% -50%;display:block;width:max-content;max-width:90%;
+ font-size:clamp(12px,3.8cqw,22px);font-weight:700;color:white;background:#073e4cda;
+ border-radius:40px;box-shadow:0 .6cqw 1.6cqw #0d384752;padding:.65em 1.15em;pointer-events:none
+}
+@media(orientation:portrait) and (max-aspect-ratio:48/100){
+ .ps-port-map{height:189.46cqw;top:43%;translate:0 -43%;mask-image:linear-gradient(transparent,#000 7% 93%,transparent)}
+ .ps-dock{top:71%}
+}
+@media(orientation:portrait) and (max-width:359px){
+ .scene-harbor .ps-guests{top:14%}
+ .ps-port-actions .ps-purchase .ps-symbol{display:none}
+ .ps-dock .ps-coin{display:none}
+}
+body[data-scene=twenty]{--control-ink:#fff3d7;--control-line:#e2b77c;--surface-top:linear-gradient(135deg,#a45e30,#613014 70%,#45200d)}
+#app .scene-twenty{background:#003526 url("./media/play-felt.webp") center / 100% 100% no-repeat}
+.scene-twenty .ps-scene{width:min(100%,60dvh)}
+.ps-table{position:absolute;inset:0;--cardH:min(22dvh,44cqw);--cardW:calc(var(--cardH)*.692)}
+.ps-dealer{
+  position:absolute;left:50%;top:7.45%;translate:-50% -50%;width:min(18.5cqw,9.8dvh);aspect-ratio:1.18;
+  background:url("./media/play-dealer.webp") center / 209% auto no-repeat;
+  filter:drop-shadow(0 2px 3px #060f1a69)
+}
+.ps-sum{
+  position:absolute;top:14.35%;left:50%;translate:-50% -50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(20px,min(5cqw,2.9dvh),36px);font-weight:800;line-height:1;
+  color:#ffe5a1;letter-spacing:.015em;white-space:nowrap;padding:0 .47em .08em;
+  border:2px solid #f6cd76;min-width:3em;min-height:1.44em;border-radius:100px;background:linear-gradient(#001e18e6,#164331);
+  box-shadow:0 2px 0 #9f682d, inset 0 .12em .14em #00141180,0 .24em .36em #0005;text-shadow:0 .04em .08em #001b12
+}
+.ps-sum.player{top:67.85%;font-size:clamp(21px,min(5.7cqw,3.05dvh),40px)}
+.ps-sum.bust{background:#7b2117}
+.ps-hand{
+  position:absolute;width:100%;left:0;height:var(--cardH);top:52.95%;translate:0 -50%;
+  --cardW:calc(var(--cardH)*.692);--spread:var(--cardW);--hand-limit:calc((87cqw - var(--cardW))/2.35);
+  --step:min(var(--spread),var(--hand-limit));
+}
+.ps-hand.dealer-cards{top:26.8%;--cardH:min(18.1dvh,36cqw);--cardW:calc(var(--cardH)*.703)}
+.ps-hand.my-cards:not([data-size="2"]){--cardH:min(20.2dvh,39cqw)}
+.ps-playing-card{
+  --suit:#182445;position:absolute;left:calc(50% + var(--dx)*var(--step));top:calc(50% + var(--rise));
+  translate:-50% -50%;rotate:var(--tilt);height:var(--cardH);width:var(--cardW);
+  color:var(--suit);padding:0;border-radius:9.7%/6.7%;container-type:inline-size;
+  background:radial-gradient(ellipse at 14% 12%,#fffef6,transparent 76%),linear-gradient(145deg,#fffcf1,#fbf2df);
+  box-shadow:inset 0 0 0 1px #f6deb9,inset 0 1px 2px #fff,0 .37dvh 0 #d5c4a5,0 .65dvh .58dvh #08190ba1,0 1.1dvh 1.55dvh #00190c6b;
+  font-family:Georgia,"Times New Roman",serif;text-align:center;isolation:isolate;
+}
+.ps-playing-card::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;opacity:.15;pointer-events:none;
+ background-image:radial-gradient(#dfa86a 12%,transparent 15%);background-size:3px 3px
+}
+.ps-playing-card.is-red{--suit:#d52035}
+.ps-index{
+ position:absolute;top:4.6%;left:3.2%;width:19%;font:700 20cqw/.84 Georgia,"Times New Roman",serif;
+ display:flex;align-items:center;flex-direction:column;gap:2.4cqw;letter-spacing:-.05em
+}
+.ps-index:last-child{top:auto;left:auto;bottom:4.6%;right:3.2%;rotate:180deg}
+.ps-index svg{width:11cqw;height:11cqw}
+.ps-playing-card[data-rank="10"] .ps-index{font-size:17cqw}
+.ps-ace,.ps-pips{position:absolute;inset:0;display:grid;place-items:center}
+.ps-ace svg{width:43cqw}
+.ps-pips svg{width:17cqw;position:absolute;translate:-50% -50%}
+.ps-pips.dense svg{width:14cqw}
+.ps-court{
+ color:var(--suit);position:absolute;inset:19% 21%;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ background:radial-gradient(#fff8e9,#f4ddae);border:1.2cqw double #c89546;border-radius:50% 50% 12% 12%
+}
+.ps-court b{font:700 36cqw/1 Georgia,"Times New Roman",serif}
+.ps-court svg{width:31cqw;color:#ad7315}
+.ps-back{background:#fff1d5}
+.ps-back>span{
+  position:absolute;inset:3% 4.4%;border:1.3cqw solid #ca995c;display:grid;place-items:center;
+  border-radius:8%/5.3%;background:linear-gradient(45deg,transparent 48%,#c89e5c99 49% 51%,transparent 52%) 0 0/16cqw 16cqw,
+    linear-gradient(-45deg,transparent 48%,#c89e5c99 49% 51%,transparent 52%) 0 0/16cqw 16cqw,#192c50;
+  box-shadow:inset 0 0 3cqw #061333
+}
+.ps-back .ps-symbol{width:46cqw;height:46cqw;color:#ffdf8e;background:radial-gradient(#2d3d69,#0b1b35);border-radius:50%;padding:8.5cqw;border:1.15cqw solid #f1ce84}
+.scene-twenty .ps-local{top:76%;bottom:auto;translate:-50% -50%;--avatar:min(16.7cqw,8.6dvh);gap:3cqw;width:100%}
+.ps-verdict{font-size:clamp(16px,4.3cqw,26px);font-weight:800;color:#ffebac;white-space:nowrap;text-shadow:0 2px 3px #04130e}
+.ps-verdict:is(.outcome-loss,.outcome-bust){color:#ffd1bc}
+.ps-hand-actions{
+  position:absolute;left:4.1%;right:4.1%;top:85.5%;translate:0 -50%;
+  display:flex;align-items:stretch;justify-content:center;gap:3.2cqw;
+}
+.ps-hand-actions .ps-choice{
+ flex:1;min-height:max(46px,8.15dvh);max-width:74%;font-size:clamp(19px,min(5.5cqw,3dvh),34px);font-weight:850;letter-spacing:.02em;
+ padding:.45em .6em;--edge-color:#ffdb8d
+}
+.ps-hand-actions .ps-gold{background:linear-gradient(#fff5c9,#ffdf92 46%,#ffc25e)}
+.ps-hand-actions .ps-symbol{width:1.34em;height:1.34em}
+.ps-host-next{font-size:clamp(15px,4.4cqw,24px);color:#f7dda3}
+.ps-hands-played{
+  position:absolute;left:50%;translate:-50% -50%;top:93.3%;display:flex;align-items:center;gap:2.2cqw
+}
+.ps-hands-played i{border-radius:50%;width:clamp(6px,1.6cqw,10px);aspect-ratio:1;border:1px solid #fdde99ad;background:#033629;box-shadow:inset 0 1px 2px #052718c7}
+.ps-hands-played i.past{background:#d3af64}
+.ps-hands-played i.current{background:#ffec9a;box-shadow:0 0 6px #ffd563;scale:1.18}
+.scene-twenty .ps-guests{top:39.6%;translate:-50% -50%;gap:2cqw;--avatar:clamp(26px,min(9cqw,4.5dvh),50px)}
+.scene-twenty .ps-guests .ps-seat{background:#00291e;border-radius:5em;padding-right:1.6cqw;gap:1cqw;
+  border:1px solid #edcd80a8;font-size:clamp(11px,3cqw,19px)}
+.ps-minivalue{display:flex;align-items:center;gap:1px}
+.ps-minivalue svg{width:1em;height:1em;color:#ccff97}
+.scene-twenty .ps-guests .ps-id{font-size:10px;width:13px}
+.scene-twenty .group-table .ps-hand.my-cards{top:54.2%;--cardH:min(20.4dvh,41cqw)}
+.scene-twenty .group-table .ps-hand.dealer-cards{top:26.7%;--cardH:min(17dvh,35cqw)}
+@media(max-height:630px) and (orientation:portrait){
+  .ps-table .ps-sum{font-size:min(5.8cqw,2.85dvh)}
+  .ps-hand-actions .ps-choice{font-size:17px}
+  .ps-hands-played{top:94.2%}
+}
+/* Wider tables use the extra space for seats and controls. The track keeps its shape. */
+@media (orientation:portrait) and (min-aspect-ratio:60/100){
+ .scene-flight .ps-flight-map{background:none}
+ .scene-flight .ps-flight-map::before{
+   content:"";position:absolute;inset:0;pointer-events:none;background:url("./media/play-sky.webp") center / 100% 100% no-repeat;
+   mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent),linear-gradient(180deg,transparent 19.6%,#000 21.5% 66%,transparent 70%);
+ }
+ .scene-harbor .ps-port-map{mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+ .scene-harbor .ps-guests{gap:3cqw}
+ .scene-harbor .ps-transaction{top:73%}
+}
+@media (orientation:landscape){
+ .scene-flight .ps-scene{width:min(61vw,88dvh);--avatar:min(21cqw,13vw)}
+ .scene-flight .ps-flight-map{top:50%;height:103.05cqw;background:none}
+ .scene-flight .ps-air{
+   top:0;height:100%;background:url("./media/play-sky.webp") 50% 39.38% / 100% auto no-repeat;
+   border-radius:8% 8% 10% 10%;box-shadow:0 .9cqw #884020,0 1.5cqw #311b2d3b,0 2.5cqw 3cqw #0439625c
+ }
+ .scene-flight .ps-guests[data-count]{top:50%;translate:-50% -50%;left:calc(25cqw - 25vw);
+   --avatar:min(21cqw,13vw);gap:4cqw;flex-direction:column}
+ .scene-flight .ps-guests[data-count="3"]{top:53%;--avatar:min(19cqw,13vw)}
+ .scene-flight .ps-local{--avatar:min(22cqw,13vw);top:68%;bottom:auto;left:calc(75cqw + 25vw);translate:-50% -50%}
+ .scene-flight .ps-die{left:calc(75cqw + 25vw);top:39%;--size:min(15.5cqw,9vw);--edge:calc(var(--size)*1.7)}
+ .scene-flight .ps-pad{
+   background:radial-gradient(ellipse at 45% 65%,#fb5639,#b11a29 88%);
+   border:1cqw solid #ffdfa8;box-shadow:0 .9cqw #b66a38,0 2cqw 2.5cqw #1028496e,inset 0 1cqw 2cqw #52091399
+ }
+ .scene-flight .ps-takeoff{top:calc(39% - min(18cqw,11vw));left:calc(75cqw + 25vw);translate:-50% -70%;scale:.82}
+ .scene-flight .ps-takeoff .ps-symbol{width:6cqw}
+ .scene-harbor::before{background:url("./media/play-lagoon.webp") center / 100% 100% no-repeat;filter:none}
+ .scene-harbor .ps-scene{
+    width:min(61vw,102dvh);left:-15.25vw;--axis:calc(50% + 47.2vw);--rail:min(32vw,87dvh);
+    --avatar:min(11cqw,5vw);--tag:clamp(13px,1.65vw,25px)
+ }
+ .scene-harbor .ps-port-map{
+   height:86.28cqw;top:50%;translate:0 -50%;background-size:100% auto;background-position:50% 37.77%;
+   clip-path:inset(.1% 3.1% .4% 3.2% round 6.3% / 6.8%);box-shadow:none
+ }
+ .scene-harbor .ps-city{top:0;height:100%}
+ .scene-harbor .ps-guests[data-count]{left:var(--axis);width:var(--rail);top:21%;gap:min(2.6cqw,1.4vw);--avatar:min(11cqw,5vw);--tag:clamp(13px,1.65vw,25px)}
+ .scene-harbor .ps-guests[data-count="3"]{gap:.65vw;--avatar:min(8.4cqw,4.2vw);--tag:clamp(11px,1.35vw,20px)}
+ .scene-harbor .ps-round-count{left:var(--axis);top:max(4%,var(--safe-t));font-size:clamp(12px,1.3vw,19px)}
+ .scene-harbor .ps-funds{gap:.42vw;padding-left:1.9vw;margin-left:-1.3vw;padding-right:.85vw;min-height:24px}
+ .scene-harbor .ps-port-actions{top:78%;left:var(--axis);translate:-50% -50%;width:var(--rail);padding:0;gap:1.3vw;--avatar:min(12cqw,6vw)}
+ .ps-port-actions .ps-local{position:absolute;top:calc(50% - 42dvh);left:50%;translate:-50% -50%}
+ .ps-port-actions .ps-choice{min-height:clamp(44px,10dvh,72px);flex:1;font-size:clamp(14px,1.8vw,26px);gap:.38em;padding:.5em .35em}
+ .ps-port-actions .ps-purchase{flex:1.6}
+ .ps-port-actions .ps-die{top:50%;left:50%;--size:min(14cqw,9vw);--edge:calc(var(--size)*1.7)}
+ .ps-port-actions .ps-change{top:auto;bottom:88%}
+ .scene-harbor .ps-dock{top:54%;width:var(--rail);left:var(--axis);height:calc(var(--rail)*.335);padding:0 1.4vw .44vw 10.2vw;gap:1vw}
+ .scene-harbor .ps-dock strong{font-size:clamp(15px,2.06vw,32px)}
+ .scene-harbor .ps-dock span{gap:.26em;font-size:clamp(12px,1.2vw,21px)}
+ .scene-harbor .ps-transaction{left:var(--axis);top:54%;max-width:var(--rail);font-size:clamp(14px,1.9vw,22px)}
+ #app .scene-twenty{background-image:url("./media/play-cloth.webp")}
+ .scene-twenty .ps-scene{width:min(97vw,167dvh)}
+ .scene-twenty .ps-table{--cardH:31dvh;--avatar:min(13cqw,14dvh)}
+ .scene-twenty .ps-hand{top:59.3%;--hand-limit:calc((49cqw - var(--cardW))/2.35)}
+ .scene-twenty .ps-hand.my-cards:not([data-size="2"]){--cardH:min(29dvh,23cqw)}
+ .scene-twenty .ps-hand.dealer-cards{top:22%;--cardH:26dvh}
+ .scene-twenty .ps-dealer{width:min(14cqw,16dvh);left:16%;top:22%}
+ .scene-twenty .ps-sum.bank{left:84%;top:22%;font-size:clamp(14px,4.1dvh,33px)}
+ .scene-twenty .ps-local{top:59.3%;left:16%;width:22%;--avatar:min(12cqw,14dvh)}
+ .scene-twenty .ps-sum.player{left:84%;top:59.3%;font-size:clamp(16px,4.8dvh,38px)}
+ .scene-twenty .ps-hand-actions{top:84.5%;gap:2cqw;left:25%;right:25%}
+ .scene-twenty .ps-hand-actions .ps-choice{font-size:clamp(16px,3dvh,28px);padding:.46em;min-height:clamp(43px,8.4dvh,72px)}
+ .scene-twenty .ps-hands-played{top:93%;gap:1.1cqw}
+ .scene-twenty .ps-verdict{position:absolute;left:359%;top:135%;translate:-50% -50%;font-size:clamp(14px,3dvh,29px)}
+ .scene-twenty .group-table .ps-hand.dealer-cards{--cardH:24dvh;top:21%}
+ .scene-twenty .group-table .ps-hand.my-cards{--cardH:min(27dvh,23cqw);top:60%}
+ .scene-twenty .ps-guests{top:39%;--avatar:min(5cqw,7.6dvh);gap:1.1cqw}
+ .scene-twenty .ps-guests .ps-seat{gap:.45em;font-size:clamp(12px,1.6cqw,21px);padding-right:.58em}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .scene-harbor .ps-port-actions .ps-change{top:auto;bottom:-45%}
+ .ps-hand-actions .ps-choice .ps-symbol{width:1.1em;height:1.1em}
+ .scene-twenty .ps-summary{padding:12px 24px}
+ .scene-twenty .ps-hands-played{top:94.6%}
+ .scene-harbor .ps-change{font-size:11px}
+ .scene-harbor .ps-guests[data-count]{top:23%}
+ .scene-harbor .ps-port-actions .ps-local{top:calc(50% - 40dvh)}
+ .scene-harbor .ps-dock{top:56%}
+ .scene-harbor .ps-round-count{top:7%}
+ .scene-harbor .ps-transaction{font-size:14px}
+ .scene-harbor .ps-dock .ps-coin{display:none}
+ .scene-harbor .ps-dock strong{font-size:clamp(12px,1.85vw,18px)}
+ .scene-harbor .ps-dock span{font-size:clamp(10px,1.36vw,14px)}
+}
+@media(orientation:landscape) and (min-aspect-ratio:5/2){
+ .scene-harbor .ps-dock{padding-left:26cqw;padding-right:4cqw}
+ .scene-harbor .ps-dock span{font-size:3.8cqw}
+ .scene-harbor .ps-dock strong{font-size:5.2cqw}
+}
+@media(orientation:landscape) and (max-width:740px){
+ .scene-harbor .ps-guests[data-count="3"]{--avatar:4.45vw;gap:.75vw;--tag:clamp(10px,1.74vw,12px)}
+ .scene-harbor .ps-guests[data-count="3"] .ps-funds .ps-coin{display:none}
+}
+/* The original water and the painted inner harbour stay in their own immutable background layer. */
+.nz-model,.nz-story-art{position:relative;display:block;flex:none;aspect-ratio:1;isolation:isolate;pointer-events:none}
+.nz-model::before,.nz-story-art::before{
+  content:"";position:absolute;inset:0;background-image:var(--atlas);background-size:200% 200%;
+  background-position:var(--sx) var(--sy);background-repeat:no-repeat;clip-path:inset(.45%);pointer-events:none
+}
+.nz-a{--atlas:url("./media/play-atlas-a.webp")}
+.nz-b{--atlas:url("./media/play-atlas-b.webp")}
+.nz-c{--atlas:url("./media/play-atlas-c.webp")}
+.nz-d{--atlas:url("./media/play-atlas-d.webp")}
+.nz-tales{--atlas:url("./media/play-tales.webp")}
+.nz-rewards{--atlas:url("./media/play-rewards.webp")}
+.scene-harbor .ps-plot.land{isolation:isolate}
+.nz-base{
+  position:absolute;inset:0;display:grid;place-items:center;border-radius:17%;overflow:hidden;
+  border:1px solid #ffe9bd;background:linear-gradient(145deg,#fffdf1,#ffe5bc);
+  box-shadow:inset 0 .33cqw .15cqw #fffef2, inset 0 -.54cqw .15cqw #c77838aa,0 .2cqw .37cqw #79360085;
+  pointer-events:none
+}
+.ps-plot[data-plot="1"] .nz-base,.ps-plot[data-plot="2"] .nz-base,
+.ps-plot[data-plot="4"] .nz-base,.ps-plot[data-plot="5"] .nz-base{top:1%;bottom:1%}
+.nz-base .nz-model{width:80%;filter:drop-shadow(.05cqw .35cqw .1cqw #67401268);translate:0 -5%}
+.nz-base::after{content:"";position:absolute;bottom:1.5%;height:6%;border-radius:100vh;width:65%;left:17.5%;background:var(--region);box-shadow:0 -.12cqw .2cqw #ffffff6b}
+.ps-plot.land::before{z-index:1;inset:0;pointer-events:none}
+.ps-plot.land .ps-pawn{width:38%;z-index:3}
+.ps-plot .ps-deed{z-index:4;bottom:0;left:0;height:28%;width:41%}
+.ps-plot .nz-boom{position:absolute;top:-3%;left:-3%;border:1.4px solid #e1ffc5;color:#fff;display:grid;place-items:center;width:36%;aspect-ratio:1;border-radius:50%;z-index:2;background:#05924b;box-shadow:0 1px 4px #10301f70}
+.nz-boom svg{width:80%;height:80%}
+.nz-port{color:#fff8c3;font-size:5cqw;filter:drop-shadow(0 2px 1px #0837456e)}
+.ps-plot .nz-port{pointer-events:none}
+.nz-link{
+ position:absolute;translate:-50% -50%;width:5.4%;aspect-ratio:1.25;
+ border:1px solid #fff2b1;border-radius:50%;display:grid;place-items:center;color:#613300;
+ background:linear-gradient(#fff5a5,#ffb326);z-index:4;pointer-events:none;box-shadow:0 1px 4px #351b027a
+}
+.nz-link.vertical{rotate:90deg}
+.nz-link svg{width:4.2cqw;height:3.8cqw}
+.ps-plot.linked .nz-base{border-color:#ffd443;box-shadow:inset 0 0 0 .36cqw #ffd057,inset 0 -.58cqw 0 #ad561b,0 0 .9cqw #ffd82c}
+.ps-plot:enabled.land:hover .nz-base .nz-model,.ps-plot:focus-visible .nz-base .nz-model{scale:1.075}
+.scene-harbor .ps-plot.is-target::before{
+  border-color:#faffae;box-shadow:inset 0 0 0 .3cqw #d2ff75,0 0 .92cqw .38cqw #58ef9d;
+  animation:nz-wait 1.5s ease-in-out infinite;
+}
+.scene-harbor .ps-plot.is-target{z-index:3}
+.scene-harbor .ps-plot.is-target:hover::before{box-shadow:inset 0 0 .75cqw #00a66a,0 0 2cqw #ffff6a}
+.ps-seat.is-target .ps-portrait{outline:2px solid #fbf3be;box-shadow:0 0 10px 5px #ffbf27;animation:nz-wait 1.25s ease-in-out infinite}
+.ps-seat.is-target::before{content:"";position:absolute;left:calc(var(--avatar)/2);top:-28%;translate:-50% -50%;width:26%;height:23%;background:#ffe652;clip-path:polygon(0 0,100% 0,50% 100%)}
+@keyframes nz-wait{50%{filter:brightness(1.2);scale:1.05}}
+.ps-round-count{display:flex;gap:1cqw;align-items:center;justify-content:center}
+.ps-round-count i{width:1.05cqw;min-width:3px;aspect-ratio:1;border-radius:50%;background:#ffffff66}
+.ps-round-count i:nth-child(3n):not(:last-child){margin-right:.42cqw}
+.ps-round-count i.past{background:#f7e3a6}
+.ps-round-count i.now{scale:1.32;background:#fff5a1;box-shadow:0 0 3px 1px #ffb728}
+.nz-delay{
+ position:absolute;right:-6%;bottom:-6%;width:54%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#243d73;border:1px solid #d0ecff;color:#fff8b8;z-index:4
+}
+.nz-delay svg{width:78%;height:78%}
+.nz-delay.ended{animation:nz-skip 1.55s ease-out forwards}
+@keyframes nz-skip{0%{scale:1.4;rotate:-22deg}36%,68%{rotate:12deg;scale:1}100%{scale:.74;opacity:.65}}
+/* The model supplies prices, rent, balances and transfers. No city name is rendered. */
+.nz-money{display:inline-flex;align-items:center;justify-content:center;font-family:system-ui,"Segoe UI",sans-serif;font-weight:800;
+ font-size:var(--unit,16px);line-height:1.14;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.nz-money.inflow{color:#c4fa87}
+.nz-money.outflow{color:#ffc2a6}
+.scene-harbor .ps-funds{--unit:clamp(13px,4.2cqw,24px);min-width:13.2cqw;gap:1cqw}
+.ps-funds .nz-money[data-length="4"]{font-size:calc(var(--unit)*.87)}
+.ps-funds .nz-money[data-length="5"]{font-size:calc(var(--unit)*.72)}
+.scene-harbor .ps-guests[data-count="3"] .ps-funds{--unit:clamp(11px,3.55cqw,20px)}
+.scene-harbor .ps-guests[data-count="3"] .ps-funds .ps-coin{display:none}
+.scene-harbor .ps-port-actions .ps-funds:has([data-length="4"]) .ps-coin{display:none}
+.scene-harbor .ps-portrait{isolation:isolate}
+.nz-dock,.nz-last,.nz-event{position:absolute;left:50%;translate:-50% -50%;display:flex;align-items:center;justify-content:center;z-index:3}
+.nz-dock{
+ top:73%;width:68%;height:12.4%;gap:3cqw;padding:0 3.6cqw 0 2cqw;pointer-events:none;
+ background:linear-gradient(175deg,#fff3d3,#f5ca93);border:.44cqw solid #fff5dc;
+ border-radius:8cqw;color:#693407;box-shadow:inset 0 .3cqw .45cqw #fff6, inset 0 -.8cqw .6cqw #bc6c224d,0 .83cqw #955126,0 1.55cqw 2cqw #022a3982
+}
+.nz-mini,.nz-preview-pair{display:flex;position:relative;align-items:center;justify-content:center}
+.nz-dock .nz-model{width:min(21.8cqw,11.85dvh);filter:drop-shadow(0 .8cqw .48cqw #74422152)}
+.nz-yield{--unit:clamp(13px,4.7cqw,24px);display:flex;align-items:center;gap:1.8cqw;padding:1.4cqw 2.3cqw;border-radius:5cqw;background:#103f47;color:#fff2ba;box-shadow:inset 0 2px 4px #05232f88,0 .5cqw #fff8}
+.nz-yield .ps-symbol{width:6.3cqw;height:6.3cqw}
+.nz-dock:has(.nz-preview-pair){width:82%}
+.nz-dock:has(.upgrading){width:82%}
+.nz-yield.upgrading{--unit:clamp(12px,3.75cqw,23px);gap:1cqw}
+.nz-yield.upgrading .nz-money:first-of-type{color:#cee1dc;font-weight:600}
+.nz-yield.upgrading .g-arrow{width:4.5cqw}
+.nz-yield.upgrading .nz-money:last-child{color:#d8ff86}
+.nz-yield .g-rent{color:#ffce71}
+.nz-dock:has(.nz-preview-pair) .nz-yield{order:2}
+.nz-dock:has(.nz-preview-pair) .nz-model{width:18cqw}
+.nz-mini>.ps-symbol{position:absolute;left:94%;top:40%;width:7cqw;height:6cqw;z-index:4}
+.scene-harbor .ps-purchase{--unit:clamp(13px,4.35cqw,21px);gap:1.7cqw}
+.ps-port-actions .ps-purchase .ps-symbol{width:6.4cqw;height:6.4cqw}
+.scene-harbor .ps-port-actions .nz-pass{flex:0 0 18%;min-width:44px;padding:.38em}
+.ps-port-actions .nz-ok{margin-left:auto;flex:0 0 34%}
+.ps-port-actions .nz-ok .ps-symbol{width:7cqw;height:7cqw}
+.scene-harbor .ps-lotinfo{
+ width:56%;height:56%;padding:1cqw 2.5cqw 2cqw;gap:1.2cqw;border-radius:5cqw;--unit:clamp(13px,4cqw,26px);
+ background:linear-gradient(175deg,#fff4d8 12%,#ecbe8b);box-shadow:0 1.1cqw #915025,0 1.2cqw 3cqw #0628357a;color:#522809;border:2px solid #fff4da;
+}
+.ps-lotinfo .nz-hero .nz-model{width:25cqw;filter:drop-shadow(0 .7cqw .65cqw #6a361748)}
+.ps-lotinfo .nz-hero>.ps-symbol{width:15cqw;height:15cqw;color:#007e8d}
+.ps-lotinfo .nz-inspect-value{--avatar:5.8cqw;gap:2cqw;min-width:75%;flex-wrap:nowrap;background:#113c4d;color:#fff6bf;border-radius:20cqw;min-height:7.7cqw}
+.ps-lotinfo .nz-inspect-value.rent{background:#096459}
+.ps-lotinfo .nz-inspect-value>.ps-symbol{width:5.6cqw;height:5.6cqw}
+.ps-lotinfo .nz-inspect-value .nz-money{display:inline-flex;flex-wrap:nowrap}
+.ps-lotinfo .nz-neighbours{position:absolute;top:4%;left:4%;flex-direction:column;gap:0}
+.nz-neighbours .nz-model{width:7cqw}
+.nz-neighbours .ps-symbol{rotate:90deg}
+.ps-lotinfo .nz-possibilities{gap:1cqw;max-width:90%;justify-content:center}
+.ps-lotinfo .nz-possibilities .nz-story-art{width:11.5cqw}
+.nz-event{
+ top:73%;width:70%;height:15%;pointer-events:none;
+}
+.nz-scene-icon{position:relative;display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:clamp(18px,4.4cqw,30px);pointer-events:auto}
+.nz-event.block .nz-scene-icon,.nz-event.growth .nz-scene-icon{pointer-events:none}
+.nz-scene-icon>.nz-story-art{width:min(32cqw,15.5dvh);filter:drop-shadow(0 .9cqw 1cqw #012c3978)}
+.nz-transfer,.nz-scene-icon>.ps-symbol{
+ color:#fffbd9;background:#073844df;display:flex;align-items:center;gap:2cqw;padding:1.45cqw 3cqw;border-radius:8cqw;
+ box-shadow:0 .55cqw 1.2cqw #0334424f;--unit:4.35cqw
+}
+.nz-transfer.credit{color:#afff73}
+.nz-transfer.debit{color:#ffad8c}
+.nz-scene-icon>.ps-symbol{width:12cqw;height:12cqw;padding:2.4cqw}
+.nz-event .g-point{animation:nz-point .95s ease-in-out infinite}
+@keyframes nz-point{50%{translate:0 -1.2cqw}}
+.nz-last{top:73%;gap:2cqw;--avatar:10cqw;--unit:4cqw;color:#ffefb9;border-radius:20cqw;background:#023f54be;padding:1.6cqw 3.5cqw;box-shadow:0 3px 8px #002d4152}
+.nz-last>.nz-model{width:12cqw}
+.nz-last>.nz-story-art{width:18cqw;filter:drop-shadow(0 1px 3px #0018227a)}
+.nz-last>.ps-symbol{width:6.5cqw;height:6.5cqw}
+.nz-last .g-rise{color:#aeff52}
+.nz-last .g-give{color:#ff8e84}
+.nz-benefit{display:grid;gap:1cqw;--unit:clamp(12px,3.65cqw,22px)}
+.nz-benefit>span{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw}
+.nz-benefit>span>.ps-symbol{width:4.5cqw;height:4.5cqw}
+.nz-benefit>span .nz-money:last-child{color:#befa81}
+.nz-benefit .g-rise{color:#aeff52}
+.nz-event,.nz-last{animation:nz-appear .3s cubic-bezier(.2,.8,.22,1) both}
+@keyframes nz-appear{from{opacity:0;transform:translateY(10px)}}
+.nz-spark{position:absolute;translate:-50% -50%;z-index:7;pointer-events:none;color:#fff3a1;font-size:clamp(17px,5vmin,32px);filter:drop-shadow(0 2px 2px #1833338c)}
+body[data-scene=harbor] #panel:has(.nz-menu){max-width:min(92vw,420px);width:92vw;overflow:auto;padding:24px 18px 22px}
+body[data-scene=harbor] #panel:has(.nz-menu) #modalTitle{display:none}
+body[data-scene=harbor] #toast{display:none}
+.nz-menu,.nz-summary{--avatar:clamp(30px,9vw,48px);--unit:clamp(12px,3.8vw,18px)}
+.nz-menu .ps-choice,.nz-summary .ps-choice{width:auto;min-width:50px;margin:0 0 5px;height:52px;flex:1;gap:0;font-size:19px;border-radius:18px;padding:8px}
+.nz-menu .ps-choice svg,.nz-summary .ps-choice svg{width:28px;height:28px}
+.nz-emblem,.nz-award{display:flex;align-items:center;justify-content:center;padding:4px 0 16px;--avatar:84px}
+.nz-emblem .ps-face,.nz-award .nz-story-art{filter:drop-shadow(0 4px 4px #54300b3d)}
+.nz-dials,.nz-guide-footer,.nz-confirm>span,.nz-summary .ps-replay,.nz-ready-strip{display:flex;align-items:center;gap:8px;justify-content:center}
+.nz-guide-footer{margin-top:14px}
+.nz-dials .ps-gold,.nz-guide-footer .ps-gold,.nz-summary .ps-gold{flex:1.55}
+.nz-menu .nz-confirm>.ps-symbol{width:64px;height:64px;margin:8px auto 21px;color:#89280b}
+.nz-bank{display:grid;gap:6px;margin:12px auto 8px}
+.nz-menu .nz-bank{margin-top:30px}
+.nz-row{display:flex;gap:5px;align-items:center;justify-content:space-between;padding:8px 6px;border-radius:17px;background:#fae8cd}
+.nz-row.won{background:#ffd975}
+.nz-row>.ps-symbol{width:17px;height:17px}
+.nz-assets{min-width:29%;padding:6px;display:flex;align-items:center;justify-content:center;gap:4px;background:#10465a;color:#fff2be;border-radius:12px;--unit:clamp(10px,3.5vw,14px)}
+.nz-assets .ps-symbol{width:16px;height:16px}
+.nz-chart{display:grid;gap:5px;margin:28px 0 10px;--chip:.97em}
+.nz-chart>div{min-height:43px;display:grid;align-items:center;grid-template-columns:44px 1fr 28px 1fr;justify-items:center;gap:8px;
+ background:#174659;border-radius:13px;padding:8px;color:#fff8c9;font-size:20px}
+.nz-chart .nz-story-art{width:37px}.nz-chart .nz-money:last-child{color:#c1f481}.nz-guide-pair{padding-top:25px}
+.nz-guide-pair{display:flex;align-items:center;justify-content:space-around;gap:3px;margin:10px 0}
+.nz-guide-pair .nz-model,.nz-guide-pair .nz-story-art{width:min(17vw,72px)}
+.nz-summary .nz-award{padding:0}
+.nz-summary .nz-award .nz-story-art{width:min(17dvh,96px)}
+.nz-summary .ps-replay button:disabled{filter:grayscale(1);opacity:.7}
+.nz-ready-strip>span{--avatar:30px;display:flex;align-items:center;gap:6px}
+.nz-ready-strip .ready{color:#0d875d}
+@media(orientation:portrait) and (max-width:370px){
+ .ps-lotinfo .nz-inspect-value{font-size:12px}
+ .scene-harbor .ps-funds{padding-right:2cqw}
+ .nz-menu .nz-row,.nz-summary .nz-row{gap:3px;padding-inline:4px}
+ .nz-assets{padding:5px 3px}
+ .nz-assets .ps-symbol{width:14px;height:14px}
+ .ps-summary.nz-summary{padding:14px 10px}
+}
+@media(orientation:landscape){
+ .nz-benefit{gap:.35vw;--unit:clamp(11px,1.65vw,25px)}
+ .nz-benefit>span{gap:.6vw}
+ .nz-benefit>span>.ps-symbol{width:2.4vw;height:2.3vw}
+ .nz-last.connected>.nz-story-art{width:min(12dvh,6vw)}
+ .scene-harbor .ps-round-count{gap:.6vw}
+ .ps-round-count i{width:min(.65vw,8px)}
+ .scene-harbor .ps-funds{--unit:clamp(11px,1.58vw,22px);min-width:5.1vw;gap:.45vw}
+ .scene-harbor .ps-guests[data-count="3"] .ps-funds{--unit:clamp(10px,1.32vw,20px);min-width:4vw}
+ .nz-dock,.nz-last,.nz-event{left:var(--axis);top:54.8%;width:var(--rail);gap:1vw}
+ .nz-dock,.nz-dock:has(.nz-preview-pair),.nz-dock:has(.upgrading){width:var(--rail);padding:0 1vw;gap:1.25vw;height:min(14dvh,13vw);border-radius:5dvh;border-width:2px}
+ .nz-dock .nz-model,.nz-dock:has(.nz-preview-pair) .nz-model{width:min(12.7dvh,8vw)}
+ .nz-dock:has(.nz-preview-pair) .nz-model{width:min(11dvh,6.8vw)}
+ .nz-mini>.ps-symbol{width:3vw;height:3vw}
+ .nz-yield{padding:.6vw .9vw;gap:.5vw;--unit:min(2vw,25px)}
+ .nz-yield .ps-symbol{width:2.6vw;height:2.6vw}
+ .nz-yield.upgrading{--unit:clamp(11px,1.55vw,22px);gap:.25vw}
+ .nz-yield.upgrading .g-arrow{width:1.75vw}
+ .nz-yield.upgrading .g-rent{width:2.5vw}
+ .nz-dock:has(.upgrading) .nz-model{width:min(10dvh,6.8vw)}
+ .ps-transaction .nz-money{font-size:1.5vw}
+ .nz-last{--avatar:min(10dvh,5vw);--unit:1.8vw;padding:.55vw 1vw;width:max-content;max-width:var(--rail)}
+ .nz-last>.ps-symbol{width:2.7vw;height:2.7vw}
+ .nz-last>.nz-model{width:min(10dvh,5vw)}
+ .nz-last>.nz-story-art{width:min(14dvh,7vw)}
+ .nz-scene-icon{gap:2vw}
+ .nz-scene-icon>.nz-story-art{width:min(20dvh,12vw)}
+ .nz-scene-icon>.ps-symbol{height:5.5vw;width:5.5vw;padding:.94vw}
+ .nz-transfer{padding:.58vw 1.1vw;gap:1vw;--unit:1.9vw}
+ .nz-transfer svg{width:2.6vw;height:2.6vw}
+ .scene-harbor .ps-purchase{--unit:min(2vw,27px);gap:1vw}
+ .scene-harbor .ps-purchase .ps-symbol,.ps-port-actions .nz-ok .ps-symbol{width:min(3.4vw,36px);height:min(3.4vw,36px)}
+ .scene-harbor .ps-port-actions .nz-ok{margin:0 auto;max-width:54%}
+ .scene-harbor .ps-guests[data-count="3"] .ps-id{display:none}
+ .scene-harbor .ps-plot .ps-pawn{filter:drop-shadow(0 .55cqw .48cqw #16090072)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .scene-harbor .nz-last,.scene-harbor .nz-event{top:56%}
+ .scene-harbor .ps-port-actions{top:81%}
+ .scene-harbor .ps-port-actions .ps-local{top:calc(50% - 42dvh)}
+ .nz-summary .nz-award .nz-story-art{width:48px}
+ .nz-summary .nz-row{padding:3px 8px}
+}
+@media(orientation:portrait) and (max-width:359px){
+ .scene-harbor .ps-funds .ps-coin{display:none}
+ .nz-chart>div{gap:4px;padding:5px}
+}
+@media(orientation:landscape) and (max-width:740px){
+ .scene-harbor .ps-funds .ps-coin,.nz-yield.upgrading .g-rent{display:none}
+ .scene-harbor .ps-guests[data-count="3"] .ps-funds{--unit:1.57vw}
+}
+/* The game remains wordless apart from balances, prices and other monetary feedback. */
+.nz-projects{--atlas:url("./media/play-projects.webp")}
+.nz-voyages{--atlas:url("./media/play-voyages.webp")}
+.nz-buildings{--atlas:url("./media/play-buildings.webp")}
+.sailing .ps-port-actions .ps-choice,.sailing[data-motion="ferry"] .nz-event,.sailing[data-motion="works"] .nz-project{visibility:hidden}
+.sailing .is-target::before{animation:none!important;box-shadow:none!important}
+.nz-port .nz-story-art{width:9.8cqw;filter:drop-shadow(0 .3cqw .32cqw #03486080)}
+.ps-lotinfo .nz-hero .nz-story-art{width:22cqw}
+.nz-down{background:#a6352b!important}
+.ps-plot .nz-annex,.ps-plot .nz-site{
+ display:grid;place-items:center;position:absolute;z-index:3;bottom:0;right:-3%;aspect-ratio:1;width:57%;pointer-events:none
+}
+.ps-plot .nz-annex .nz-story-art,.ps-plot .nz-site .nz-story-art{width:100%;filter:drop-shadow(0 1px 1px #4014089e)}
+.ps-plot .nz-site{top:49%;left:50%;bottom:auto;translate:-50% -50%;width:83%}
+.ps-plot:has(.nz-annex) .nz-base .nz-model{translate:-11% -9%}
+.nz-damaged .nz-base .nz-model{visibility:hidden}
+.nz-assets-mark .nz-story-art{width:8cqw}
+.nz-assets-mark{position:absolute;bottom:6%;left:3%;width:12%;flex-direction:column;gap:1cqw;color:#9b5a14}
+.nz-assets-mark .ps-symbol{width:4.2cqw;height:4.2cqw}
+.scene-harbor .ps-lotinfo.nz-event-list{height:57%;width:58%;padding:2.5cqw}
+.scene-harbor .nz-event-list .nz-hero{display:none}
+.scene-harbor .nz-event-list .nz-possibilities{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3cqw;max-width:96%;padding-top:3.6cqw}
+.nz-event-list .nz-possibilities .nz-story-art{width:10.9cqw}
+.scene-harbor .ps-plot.adverse.is-target::before{
+ border-color:#fff2d9;box-shadow:inset 0 0 0 .42cqw #ff6231,0 0 1cqw .5cqw #ff8333
+}
+.scene-harbor .ps-plot.is-target.chosen::before{
+ border-color:#ffed91;box-shadow:inset 0 0 0 .47cqw #ffa800,0 0 .2cqw .5cqw #ffffb6,0 0 2cqw 1.1cqw #ff9700;
+ animation:none
+}
+.scene-harbor .ps-plot.is-target.chosen .nz-base .nz-model{translate:0 -8%;scale:1.07}
+.nz-scene-pair{display:flex;align-items:center;justify-content:center;position:relative}
+.nz-scene-pair .nz-model,.nz-scene-pair .nz-story-art{width:15.5cqw;filter:drop-shadow(0 2px 2px #10213466)}
+.nz-scene-pair .nz-model{order:2}
+.nz-scene-pair .nz-story-art{margin-right:1.5cqw}
+.nz-project{border:1px solid #ffffff6e;background:#043247ef;top:73.6%;padding:2cqw 4cqw;box-shadow:0 3px 10px #04324747}
+.nz-project.negative .nz-money:last-child{color:#ffad96}
+.nz-project.negative .g-arrow{color:#ffbc94}
+.nz-project .nz-benefit .nz-money:first-of-type{color:#fffae0}
+.nz-project .nz-benefit>span{justify-content:flex-start;gap:1cqw}
+.nz-project .nz-benefit .nz-money{min-width:10cqw;justify-content:center}
+.nz-project .nz-benefit .nz-money:last-child{margin-left:auto}
+.nz-lap-notice{position:absolute;left:50%;top:75%;translate:-50% -50%;background:#022f3fe0;
+ color:#ffdb66;box-shadow:0 .3cqw .8cqw #06231e6b;border:1px solid #f8e98c;border-radius:40px;
+ padding:1cqw 2.2cqw;display:flex;align-items:center;gap:1.2cqw;--unit:clamp(12px,4cqw,23px);pointer-events:none;animation:nz-appear .25s ease-out}
+.nz-lap-notice .ps-symbol{width:4.2cqw;height:4.2cqw}
+.ps-plot:has(.nz-port){isolation:isolate}
+.scene-harbor .ps-plot .ps-pawn{z-index:5}
+.scene-harbor .nz-fast{
+ position:absolute;z-index:9;bottom:max(15px,env(safe-area-inset-bottom));right:max(13px,env(safe-area-inset-right));
+ width:clamp(45px,9vmin,60px);aspect-ratio:1;border:1.5px solid #ffffffb3;border-radius:50%;
+ background:#013d53d9;box-shadow:0 3px 0 #0229367a;display:grid;place-content:center;color:#fffbe1;
+ font-size:clamp(16px,4.5vmin,22px)
+}
+.nz-runner,.nz-ground,.nz-beacon,.nz-step,.nz-foam,.nz-dispatch,.nz-prize,.nz-work-signal,.nz-debris{
+ position:absolute;translate:-50% -50%;display:grid;place-items:center;z-index:5;pointer-events:none
+}
+.nz-runner{z-index:7;aspect-ratio:1;will-change:transform}
+.nz-runner .ps-pawn{width:106%;left:50%;top:50%;filter:none}
+.nz-runner .nz-story-art{width:100%;filter:drop-shadow(0 4px 3px #06263964)}
+.nz-ground{height:1.6vmin;border-radius:50%;background:#2a1919;filter:blur(2px)}
+.nz-step{border:.8vmin solid #ffe06e;box-shadow:0 0 8px #fff7ca,inset 0 0 10px var(--seat);border-radius:50%;aspect-ratio:1}
+.nz-step.final{border-color:#ffc32c;box-shadow:0 0 12px 4px #ffe574}
+.nz-beacon{aspect-ratio:1;background:#fffef2;box-shadow:0 0 5px #b25d00,0 0 0 2px #ffbd20;border-radius:50%;z-index:5}
+.nz-foam{border-radius:45%;width:2vmin;aspect-ratio:1.9;background:#ecffff;box-shadow:6px 2px 3px #bafffd}
+.nz-dispatch{width:clamp(76px,22vmin,170px);z-index:7;filter:drop-shadow(2px 4px 6px #11232172)}
+.nz-dispatch .nz-story-art{width:100%}
+.nz-prize{z-index:8;display:flex;gap:1vmin;padding:1vmin 3vmin 1vmin 1vmin;background:#05455cf2;
+ border:2px solid #ffea8a;border-radius:12vmin;box-shadow:0 0 20px 3px #ffce526b,0 6px 14px #012b4a87;--unit:clamp(21px,6vmin,42px)}
+.nz-prize .nz-story-art{width:clamp(44px,14vmin,96px)}
+.nz-rolling .ps-cube{animation:none}
+.nz-roll-air{position:absolute;left:50%;top:54%;width:21cqw;height:21cqw;translate:-50% -50%;z-index:6;pointer-events:none}
+.ps-city .nz-roll-air .ps-roll-result{top:50%;--size:14cqw;--edge:21cqw}
+.nz-work-signal{color:#b6ff4c;font-size:clamp(20px,8vmin,45px);z-index:8;filter:drop-shadow(0 3px 1px #12402aea)}
+.nz-work-signal.minus{color:#ff8057;filter:drop-shadow(0 3px 2px #711f15)}
+.nz-debris{z-index:8;color:#fff559;font-size:clamp(10px,2.7vmin,18px);filter:drop-shadow(0 2px 1px #80400980)}
+.nz-debris.brick{background:#ea7548;border:1px solid #7a402c;border-radius:2px;width:1.8vmin;aspect-ratio:1.55}
+.nz-debris.brick:nth-child(2n){background:#ffcb75}
+.scene-harbor .ps-port-actions .ps-choice:has(.g-tools){color:#5a3703}
+.scene-harbor .ps-port-actions .nz-pass+.nz-ok{flex:1;margin-left:0}
+@media(orientation:landscape){
+ .nz-scene-pair .nz-model,.nz-scene-pair .nz-story-art{width:min(6.5vw,12dvh)}
+ .nz-scene-pair .nz-story-art{margin-right:.5vw}
+ .nz-project .nz-benefit{--unit:clamp(11px,1.56vw,23px)}
+ .nz-last.nz-project{top:54.8%;gap:.7vw;padding:.7vw 1.1vw}
+ .nz-project .nz-benefit>span{gap:.45vw}
+ .nz-project .nz-benefit .nz-money{min-width:4.5vw}
+ .scene-harbor .ps-port-actions .nz-pass+.nz-ok{max-width:55%}
+ .nz-lap-notice{--unit:clamp(12px,2.2cqw,20px)}
+ .scene-harbor .nz-fast{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-width:850px){
+ .nz-scene-pair .nz-model,.nz-scene-pair .nz-story-art{width:5.6vw}
+ .nz-project .nz-benefit .ps-symbol{width:2vw;height:2vw}
+ .nz-project .nz-benefit{--unit:clamp(10px,1.8vw,14px)}
+ .nz-last.nz-project{max-width:34vw}
+ .nz-lap-notice{padding:.75cqw 2cqw}
+ .nz-last.nz-project{top:56%}
+}
+@media(orientation:portrait) and (max-width:360px){
+ .nz-project .nz-benefit{--unit:11px}
+ .nz-last.nz-project{padding-inline:3cqw;gap:1.6cqw}
+}
+</style>
 </head>
 <body>
 <header><button class="brand" id="home" aria-label="游戏大厅"></button><div id="tools"></div></header>
@@ -3219,86 +4106,217 @@ const Bay=(()=>{
   finish(ids){this.winners=ids;this.turn=-1}
   can(i,m){return this.winners===null&&this.turn===i&&Number.isInteger(i)&&i>=0&&i<this.n&&m&&typeof m.cmd==='string'}
  }
- // Two plots per neighbourhood. Other spaces are the quay and event stops.
- const plot=x=>x%3!==0;
+// A district has two adjacent plots. Ownership is the source of all pair bonuses.
+ const plot=x=>Number.isInteger(x)&&x>=0&&x<24&&x%3!==0;
  const district=x=>Math.floor(x/3);
- const price=x=>plot(x)?100+20*district(x):0;
+ const mate=x=>x+(x%3===1?1:-1);
+ const paired=(owners,x,site)=>plot(x)&&owners[x]>=0&&owners[x]===owners[mate(x)]&&!site?.broken?.[x]&&!site?.broken?.[mate(x)];
+ const price=(x,growth)=>plot(x)?(100+20*district(x))*(5+Number(growth?.[x]||0))/5:0;
  const upgrades=x=>40+10*district(x);
- const ledger=(x,l)=>price(x)+l*upgrades(x);
- const rent=(owners,levels,x)=>{
-   if(!plot(x)||owners[x]===-1)return 0;
-   const set=owners[x+(x%3===1?1:-1)]===owners[x];
-   return Math.floor(price(x)/4)*(1+levels[x])*(set?2:1)
+ const ledger=(x,l,growth)=>price(x,growth)+l*upgrades(x);
+ const lapCash=500;
+ const value=(owners,levels,x,growth,site)=>plot(x)?
+   (ledger(x,levels[x],growth)+(site?.annex?.[x]?60:0))*(paired(owners,x,site)?3:2)/2:0;
+ const rent=(owners,levels,x,growth,site)=>{
+   if(!plot(x)||owners[x]<0||site?.broken?.[x])return 0;
+   return (price(x,growth)/4*(1+levels[x])+(site?.annex?.[x]?20:0))*(paired(owners,x,site)?2:1);
  };
- const avenue=['Pier','Coral','Reef','Tide','Cove','Sail','Fish','Dock','Palm','Shore','Surf','Sky','Park','Hill','Fern','Jazz','Quay','Boat','Fair','Port','Lime','Wind','Vista','Cape'];
+ const landEvents=['annex','demolish','raise','lower','growth','fall'];
+ const eventKinds=['found','lost','rest','block',...landEvents,'ferry'];
+ function optionsFor(state,actor,kind){
+   if(kind==='block')return range(state.out.length).filter(i=>i!==actor&&!state.out[i]&&!state.wait[i]&&(state.round<12||i>actor));
+   if(!landEvents.includes(kind))return [];
+   return range(24).filter(x=>{
+     if(!plot(x))return false;
+     const mine=state.own[x]===actor,other=state.own[x]>=0&&!mine,ruin=state.broken?.[x];
+     switch(kind){
+       case 'growth':return Number(state.growth[x])<1;
+       case 'fall':return Number(state.growth[x])>-1;
+       case 'annex':return mine&&!ruin&&!state.annex[x];
+       case 'raise':return mine&&(ruin||state.level[x]<2);
+       case 'lower':return other&&!ruin&&state.level[x]>0;
+       case 'demolish':return other&&!ruin;
+     }
+   });
+ }
+ function buildingChange(state,x,kind){
+   // One calculation powers the preview and the host. No change is accepted from a client.
+   const next={own:state.own.slice(),level:state.level.slice(),growth:state.growth.slice(),annex:state.annex.slice(),broken:state.broken.slice()};
+   if(kind==='annex')next.annex[x]=true;
+   if(kind==='demolish'){next.level[x]=0;next.annex[x]=false;next.broken[x]=true}
+   if(kind==='lower')next.level[x]--;
+   if(kind==='raise'||kind==='build'){
+     if(next.broken[x])next.broken[x]=false;else next.level[x]++;
+   }
+   if(kind==='growth'||kind==='fall')next.growth[x]=Number(next.growth[x])+(kind==='growth'?1:-1);
+   if(kind==='buy')next.own[x]=state.turn;
+   return next;
+ }
+ function metrics(s,x){
+   const worth=value(s.own,s.level,x,s.growth,s);
+   const fee=s.own[x]<0?price(x,s.growth)/4:rent(s.own,s.level,x,s.growth,s);
+   return {worth,fee,paired:paired(s.own,x,s)};
+ }
  class Harbor extends Board{
   constructor(n){
-   super(n);this.pos=Array(n).fill(0);this.coins=Array(n).fill(820);
+   if(!Number.isInteger(n)||n<2||n>4)throw RangeError('2–4');
+   super(n);
+   this.pos=Array(n).fill(0);this.coins=Array(n).fill(820);
    this.own=Array(24).fill(-1);this.level=Array(24).fill(0);this.out=Array(n).fill(false);
+   this.growth=Array(24).fill(0);this.wait=Array(n).fill(false);this.skipped=[];
+   this.annex=Array(24).fill(false);this.broken=Array(24).fill(false);
+   this.laps=Array(n).fill(0);this.award=null;
    this.die=0;this.phase='roll';this.log=[];this.last=-1;this.from=0;
+   this.deck=[];this.story=null;this.joined=-1;
   }
-  total(i){return this.coins[i]+this.own.reduce((n,k,x)=>n+(k===i?ledger(x,this.level[x]):0),0)}
+  total(i){return this.coins[i]+this.own.reduce((n,k,x)=>n+(k===i?value(this.own,this.level,x,this.growth,this):0),0)}
+  reward(i,reason,origin){
+    if(this.award)return;
+    this.award={actor:i,reason,origin,cash:lapCash};
+    if(reason==='lap')this.laps[i]++;
+    this.coins[i]+=lapCash;this.note('pass',i,lapCash);
+  }
   note(k,i,a=0,b=0){this.log.unshift([k,i,a,b]);this.log.length=Math.min(this.log.length,6)}
   charge(i,amount,target=-1){
-   const owned=range(24).filter(k=>this.own[k]===i).sort((a,b)=>ledger(a,this.level[a])-ledger(b,this.level[b]));
-   while(this.coins[i]<amount&&owned.length){
-    const x=owned.shift(),gain=Math.floor(ledger(x,this.level[x])*.75);
-    this.coins[i]+=gain;this.own[x]=-1;this.level[x]=0;this.note('sale',i,x,gain)
+   // Re-evaluate the remaining properties after each sale, including broken pairs.
+   while(this.coins[i]<amount){
+     const held=range(24).filter(x=>this.own[x]===i);
+     if(!held.length)break;
+     const worth=x=>value(this.own,this.level,x,this.growth,this);
+     const x=held.sort((a,b)=>worth(a)-worth(b)||a-b)[0],gain=Math.floor(worth(x)*.75);
+     this.coins[i]+=gain;this.own[x]=-1;this.level[x]=0;this.annex[x]=false;this.broken[x]=false;this.note('sale',i,x,gain);
    }
-   const paid=Math.min(amount,this.coins[i]);
-   this.coins[i]-=paid;
+   const paid=Math.min(this.coins[i],amount);this.coins[i]-=paid;
    if(target>=0){this.coins[target]+=paid;this.note('rent',i,target,paid)}
    else this.note('cost',i,paid);
-   if(paid<amount){this.out[i]=true;this.note('broke',i)}
+   if(paid<amount){this.out[i]=true;this.wait[i]=false;this.note('broke',i)}
   }
   advance(){
-   this.phase='roll';const left=this.ids.filter(i=>!this.out[i]);
-   if(left.length<2)return this.finish(left);
-   const next=left.find(i=>i>this.turn)??left[0];
-   if(next<=this.turn){if(this.round>=12)return this.finish(top(left,i=>this.total(i)));this.round++}
-   this.turn=next;
+    this.phase='roll';
+    const alive=this.ids.filter(i=>!this.out[i]);
+    if(alive.length===1)return this.finish(alive);
+    let next=this.turn;
+    // A skipped turn is consumed exactly once, including at the round boundary.
+    for(;;){
+      next=(next+1)%this.n;
+      if(next===0){
+        if(this.round>=12)return this.finish(top(alive,i=>this.total(i)));
+        this.round++;
+      }
+      if(this.out[next])continue;
+      if(this.wait[next]){
+        this.wait[next]=false;this.skipped.push(next);this.note('paused',next);continue;
+      }
+      this.turn=next;return;
+    }
+  }
+  reveal(i){
+    const eligible=k=>{
+      if(k==='block'||landEvents.includes(k))return optionsFor(this,i,k).length>0;
+      if(k==='rest')return this.round<12;
+      if(k==='ferry')return !this.award&&this.pos[i]!==0;
+      return k==='found'||k==='lost';
+    };
+    // Host-only shuffled bag. Draw without replacement until every feasible scene has appeared.
+    if(!this.deck.some(eligible)){
+      // Keep currently unavailable cards in reserve until a suitable plot exists.
+      this.deck=eventKinds.slice();
+      for(let n=this.deck.length-1;n>0;n--){
+        const j=Math.floor(Math.random()*(n+1));[this.deck[n],this.deck[j]]=[this.deck[j],this.deck[n]];
+      }
+    }
+    const [kind]=this.deck.splice(this.deck.findIndex(eligible),1);
+    const amount=kind==='found'?pick([110,70,50]):kind==='lost'?pick([40,65,80]):kind==='ferry'?lapCash:0;
+    this.story={kind,actor:i,amount,target:-1,resolved:false};this.phase='event';
+  }
+  resolve(i,m){
+    const s=this.story;
+    if(m.cmd!=='story'||!s||s.actor!==i||s.resolved)return false;
+    const targeted=s.kind==='block'||landEvents.includes(s.kind);
+    if(targeted){
+      if(!Number.isInteger(m.target)||!optionsFor(this,i,s.kind).includes(m.target))return false;
+      s.target=m.target;
+    }else if(m.target!==undefined)return false;
+    switch(s.kind){
+      case 'found':this.coins[i]+=s.amount;this.note('lucky',i,s.amount);break;
+      case 'lost':this.charge(i,s.amount);break;
+      case 'rest':this.wait[i]=true;this.note('rest',i);break;
+      case 'block':this.wait[s.target]=true;this.note('block',i,s.target);break;
+      case 'ferry':{
+        const start=this.pos[i];
+        this.pos[i]=0;this.reward(i,'ferry',start);break;
+      }
+      case 'growth':case 'fall':case 'annex':case 'demolish':case 'lower':case 'raise':{
+        const x=s.target;s.before=metrics(this,x);
+        Object.assign(this,buildingChange(this,x,s.kind));
+        s.after=metrics(this,x);
+        this.note(s.kind,i,x,s.after.worth);break;
+      }
+      default:return false;
+    }
+    s.resolved=true;this.advance();return true;
   }
   input(i,m){
-   if(!this.can(i,m))return false;
-   if(this.phase!=='roll'){
-    const x=this.pos[i];
-    if(m.cmd==='buy'&&this.phase==='buy'&&this.own[x]===-1&&this.coins[i]>=price(x)){
-      this.own[x]=i;this.coins[i]-=price(x);this.note('bought',i,x,price(x))
-    }else if(m.cmd==='build'&&this.phase==='build'&&this.own[x]===i&&this.level[x]<2&&this.coins[i]>=upgrades(x)){
-      this.level[x]++;this.coins[i]-=upgrades(x);this.note('built',i,x,upgrades(x))
-    }else if(m.cmd==='decline'){this.note('skip',i,x)}
-    else return false;
+    if(!this.can(i,m))return false;
+    if(this.phase==='event')return this.resolve(i,m);
+    if(this.phase!=='roll'){
+      const x=this.pos[i],cost=price(x,this.growth);
+      if(m.cmd==='buy'&&this.phase==='buy'&&this.own[x]===-1&&this.coins[i]>=cost){
+        this.own[x]=i;this.coins[i]-=cost;this.note('bought',i,x,cost);
+        if(paired(this.own,x,this)){this.joined=x;this.note('pair',i,x)}
+      }else if(m.cmd==='build'&&this.phase==='build'&&this.own[x]===i&&this.level[x]<2&&this.coins[i]>=upgrades(x)){
+        const repair=this.broken[x];
+        if(repair)this.broken[x]=false;else this.level[x]++;
+        this.coins[i]-=upgrades(x);this.note(repair?'repair':'built',i,x,upgrades(x));
+        if(repair&&paired(this.own,x,this))this.joined=x;
+      }else if(m.cmd==='decline')this.note('skip',i,x);
+      else return false;
+      this.advance();return true;
+    }
+    if(m.cmd!=='roll')return false;
+    this.story=null;this.skipped=[];this.joined=-1;this.award=null;
+    this.last=i;this.from=this.pos[i];this.die=roll();const next=this.from+this.die,x=next%24;
+    this.pos[i]=x;
+    if(next>=24)this.reward(i,'lap',this.from);
+    if(x===0){this.advance();return true}
+    if(x%6===0){const bonus=({6:70,12:90,18:80})[x];this.coins[i]+=bonus;this.note('grant',i,bonus)}
+    else if(!plot(x)){this.reveal(i);return true}
+    else if(this.own[x]===-1){
+      const asking=price(x,this.growth);
+      if(this.coins[i]>=asking){this.phase='buy';this.note('plot',i,x,asking);return true}
+      this.note('dear',i,x,asking);
+    }else if(this.own[x]===i){
+      if(this.level[x]<2&&this.coins[i]>=upgrades(x)){this.phase='build';this.note('home',i,x,upgrades(x));return true}
+      this.note('stay',i,x)
+    }else if(this.broken[x])this.note('cleared',i,x);
+    else this.charge(i,rent(this.own,this.level,x,this.growth,this),this.own[x]);
     this.advance();return true;
-   }
-   if(m.cmd!=='roll')return false;
-   this.last=i;this.from=this.pos[i];this.die=roll();const next=this.from+this.die,x=next%24;
-   this.pos[i]=x;
-   if(next>=24){this.coins[i]+=180;this.note('pass',i,180)}
-   if(x===0){this.coins[i]+=30;this.note('pier',i,30)}
-   else if(x%6===0){const bonus=({6:70,12:90,18:80})[x];this.coins[i]+=bonus;this.note('grant',i,bonus)}
-   else if(!plot(x)){
-    const bonus=pick([110,70,50,-40,-65,-80]);
-    if(bonus<0)this.charge(i,-bonus);
-    else {this.coins[i]+=bonus;this.note('lucky',i,bonus)}
-   }else if(this.own[x]===-1){
-    if(this.coins[i]>=price(x)){this.phase='buy';this.note('plot',i,x,price(x));return true}
-    this.note('dear',i,x,price(x));
-   }else if(this.own[x]===i){
-    if(this.level[x]<2&&this.coins[i]>=upgrades(x)){this.phase='build';this.note('home',i,x,upgrades(x));return true}
-    this.note('stay',i,x)
-   }else this.charge(i,rent(this.own,this.level,x),this.own[x]);
-   this.advance();return true
   }
   bot(){
-   const x=this.pos[this.turn],c=this.coins[this.turn],twin=x+(x%3===1?1:-1);
-   if(this.phase==='roll')return {cmd:'roll'};
-   if(this.phase==='buy')return {cmd:c-price(x)>=85||this.own[twin]===this.turn||this.round>=11?'buy':'decline'};
-   return {cmd:c-upgrades(x)>=90||this.round>=11?'build':'decline'}
+    const i=this.turn,x=this.pos[i],c=this.coins[i];
+    if(this.phase==='roll')return {cmd:'roll'};
+    if(this.phase==='event'){
+      const {kind}=this.story,choices=optionsFor(this,i,kind);
+      if(kind==='block')return {cmd:'story',target:pick(top(choices,j=>this.total(j)))};
+      if(landEvents.includes(kind)){
+        const score=t=>{
+          const side=this.own[t]===i?1:this.own[t]<0?0:-1;
+          const other=mate(t);
+          const est=s=>{const m=metrics(s,t);return m.worth+m.fee*2+(s.own[other]===s.own[t]?metrics(s,other).worth:0)};
+          return side*(est(buildingChange(this,t,kind))-est(this));
+        };
+        return {cmd:'story',target:pick(top(choices,score))};
+      }
+      return {cmd:'story'};
+    }
+    if(this.phase==='buy')return {cmd:c-price(x,this.growth)>=85||this.own[mate(x)]===i||this.round>=11?'buy':'decline'};
+    return {cmd:c-upgrades(x)>=90||this.round>=11?'build':'decline'};
   }
   view(){return {round:this.round,pos:this.pos,coins:this.coins,own:this.own,level:this.level,out:this.out,
-   total:this.ids.map(i=>this.total(i)),die:this.die,phase:this.phase,log:this.log,last:this.last,from:this.from}}
+    total:this.ids.map(i=>this.total(i)),die:this.die,phase:this.phase,log:this.log,last:this.last,from:this.from,
+    growth:this.growth,annex:this.annex,broken:this.broken,laps:this.laps,award:this.award,
+    wait:this.wait,skipped:this.skipped,story:this.story,joined:this.joined}}
  }
-
 // Axial coordinates: a radius-4 hexagon plus six triangular arms of ten.
  const holes=[],at=new Map(),dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
  for(let r=-8;r<=8;r++)for(let q=-8;q<=8;q++){
@@ -3389,7 +4407,7 @@ const Bay=(()=>{
  const airSeat=(n,i)=>n===2?i*2:i;
  const square=(n,i,pos)=>pos>=0&&pos<52?(airSeat(n,i)*13+pos)%52:-1;
  const flyEnd=(pos,die)=>{
-  if(pos<0)return die===6?0:-1;
+  if(pos<0)return (die===1||die===6)?0:-1;
   if(pos===57)return -1;
   const k=pos+die;
   if(k>57)return 114-k;
@@ -3399,6 +4417,7 @@ const Bay=(()=>{
  const airMoves=(a,d)=>a.map(x=>flyEnd(x,d));
  class Flight extends Board{
   constructor(n){
+   if(!Number.isInteger(n)||n<2||n>4)throw RangeError('2–4');
    super(n);this.planes=this.ids.map(()=>[-1,-1,-1,-1]);this.phase='roll';this.sixes=0;this.die=0;this.last=[];this.turns=0
   }
   count(i){return this.planes[i].filter(x=>x===57).length}
@@ -3419,8 +4438,8 @@ const Bay=(()=>{
     if(this.phase==='roll'){
      if(m.cmd!=='roll')return false;
      this.die=roll();if(this.die===6)this.sixes++;
-     if(this.sixes===3||!airMoves(this.planes[i],this.die).some(x=>x>=0)){
-      this.last=[i,-1,-1,-1,this.sixes===3?3:0,this.die];this.advance()
+     if(!airMoves(this.planes[i],this.die).some(x=>x>=0)){
+      this.last=[i,-1,-1,-1,0,this.die];this.advance()
      }else{this.phase='fly';this.last=[i,-2,-1,-1,0,this.die]}
      return true
     }
@@ -3500,7 +4519,7 @@ const Bay=(()=>{
  }
  return {games:{harbor:Harbor,star:Star,flight:Flight,twenty:Twenty},
   modes:{harbor:[2,4],star:[2,6],flight:[2,4],twenty:[2,6]},
-  range,plot,district,price,upgrades,ledger,rent,avenue,holes,around,camps,goal,destinations,starProgress,starMoves,
+  range,plot,district,price,upgrades,ledger,rent,mate,paired,value,optionsFor,eventKinds,lapCash,landEvents,buildingChange,metrics,holes,around,camps,goal,destinations,starProgress,starMoves,
   pathFlight,laneFlight,hangar,square,airSeat,flyEnd,airMoves,handValue,handResult,points,natural};
 })();
 
@@ -3516,13 +4535,13 @@ const BayCopy=(()=>{
  starSeats:['2, 3, 4 or 6 players','2、3、4 或 6 人','2、3、4 或 6 人','2, 3, 4 o 6 personas'],
  flightSeats:['2–4 players','2 至 4 人','2 至 4 人','2 a 4 personas'],
  needSix:['Five players? Invite one more or play with four.','目前 5 人，请再邀一人或由 4 人开局。','目前 5 人，請再邀一人或由 4 人開局。','Con cinco, invita a uno más o juega con cuatro.'],
- harborOne:['Start with 820 credits. Roll, buy a vacant plot or pass. Collect 180 for each lap.','每人 820 点，掷骰前进，空地可买可跳过。每绕一圈得 180 点。','每人 820 點，擲骰前進，空地可買可跳過。每繞一圈得 180 點。','Empiezas con 820 puntos. Tira y compra solares o pasa. Cada vuelta da 180.'],
- harborTwo:['Visitors pay rent. Own both plots of a colour to double rent. Land on your plot to build up to twice. Star stops can give or take credits.','对手经过不收费，停在你的地才付租金。同色两块地租金翻倍。停在自家可升级两次。星星格随机奖扣。','對手停在你的地才付租金。同色兩塊地租金翻倍。停在自家可升級兩次。星星格隨機獎扣。','Cobras alquiler al caer otro jugador. El mismo color lo duplica. Mejora cada solar dos veces. Las estrellas dan o quitan puntos.'],
- harborThree:['Short on credits? Plots sell automatically at 75% of their cost, cheapest first. Unpaid debts eliminate you. After 12 rounds, most cash plus property value wins.','钱不够时，按价值从低到高七五折卖地，仍不足则出局。12 轮后现金加地产总值最高者胜。','錢不夠時，按價值從低到高七五折賣地，仍不足則出局。12 輪後現金加地產總值最高者勝。','Las deudas venden solares al 75%, del más barato al más caro. Si no basta, quedas fuera. Tras 12 rondas gana el mayor patrimonio.'],
+ harborOne:['Pass or land on the starting flag to receive $500 once per lap. The ferry also returns you there for $500. Only game cash is used.','点骰子前进。每圈经过或停在起点得 $500，返航事件也送你回起点并奖励 $500。仅使用游戏币。','每圈經過或停在起點得 $500，返航事件也可獲得 $500。僅使用遊戲幣。','Al pasar por la salida cobras $500 por vuelta. Volver en ferry también aporta $500. Solo dinero de juego.'],
+ harborTwo:['Own both adjacent plots in a district for 50% more property value and double rent. A star can alter buildings, rent or land prices. Clearing a building stops its rent until rebuilt.','同区相邻两块地都归你时，房产价值提高 50%，租金翻倍。星星可触发加盖、拆毁、升降级和涨跌价。拆毁后地权保留，重建前停租。','同區相鄰兩塊地都歸你時，房產價值提高 50%，租金翻倍。星星可觸發加蓋、拆毀、升降級和漲跌價。拆毀後地權保留，重建前停租。','Si posees las dos parcelas vecinas, su valor sube un 50 % y cobras el doble de alquiler. Las estrellas lanzan eventos.'],
+ harborThree:['Tap a glowing opponent or plot when asked. If short of cash, the cheapest property sells at 75% of its value. Highest wealth after 12 rounds wins.','有发光的对手或地块时，点选目标。现金不足会按市值的 75% 从低价房产开始出售。12 轮后总资产最高者获胜。','有發光的對手或地塊時，點選目標。現金不足會按市值的 75% 從低價房產開始出售。12 輪後總資產最高者獲勝。','Elige el objetivo iluminado. Si te falta dinero, se vende primero la propiedad más barata al 75 % de su valor. Gana el mayor patrimonio tras 12 rondas.'],
  starOne:['Move all ten marbles from your home to the opposite triangle. No captures.','将全部 10 颗棋子送到对面三角区，跳过的棋子不会被吃掉。','將全部 10 顆棋子送到對面三角區，跳過的棋子不會被吃掉。','Lleva tus 10 canicas al triángulo opuesto. No se capturan piezas.'],
  starTwo:['Tap a marble and a glowing destination. Take one step or jump over an adjacent marble into the empty space beyond. Linked jumps run automatically.','点己方棋子，再点发光落点。可走一格，或隔相邻棋子跳入后一格空位。选择远处落点会自动连跳。','點己方棋子，再點發光落點。可走一格，或隔相鄰棋子跳入後一格空位。選擇遠處落點會自動連跳。','Elige una canica y un destino iluminado. Da un paso o salta una pieza vecina a un hueco libre. Los saltos seguidos son automáticos.'],
  starThree:['Tap Hint for a possible move. First to fill the goal wins. After 100 rounds, compare arrivals, then distance to the far tip.','提示会标出一条可走路线。先填满目标区获胜。100 轮后比较到达数，再比较到目标尖端的总距离。','提示會標出一條可走路線。先填滿目標區獲勝。100 輪後比較到達數，再比較到目標尖端的總距離。','Usa Pista para ver una jugada. Gana quien llene la meta. Tras 100 rondas cuentan las llegadas y después la distancia total.'],
- flightOne:['Roll a 6 to launch from the hangar, or move a plane already out. A 6 grants another roll. A third consecutive 6 ends the turn without a move.','掷 6 可起飞或移动场上飞机，之后再掷一次。连续第三个 6 作废并结束回合。','擲 6 可起飛或移動場上飛機，之後再擲一次。連續第三個 6 作廢並結束回合。','Saca un 6 para despegar o mover un avión y volver a tirar. El tercer 6 seguido anula esa tirada y termina el turno.'],
+ flightOne:['Roll 1 or 6 to launch, or move a plane on the board. Only a 6 earns another roll. The third roll counts and ends the turn.','掷出 1 或 6 可起飞，也可以移动场上的飞机。只有 6 可再掷。每回合最多掷 3 次，第三次照常走完再换人。','擲出 1 或 6 可起飛，也可以移動場上的飛機。只有 6 可再擲。每回合最多擲 3 次，第三次照常走完再換人。','Despega con 1 o 6, o mueve un avión en pista. Solo el 6 da otra tirada. La tercera tirada cuenta y termina el turno.'],
  flightTwo:['Land on a matching colour to jump 4, or the striped shortcut to fly 12. One bonus per roll. Send rivals on the final landing square back to base.','停在同色跳格多走 4 格，条纹航线多飞 12 格，每次只触发一种。最终落点上的对手机全部回库。','停在同色跳格多走 4 格，條紋航線多飛 12 格，每次只觸發一種。最後落點的對手機全部回庫。','En tu color saltas 4, en la casilla rayada avanzas 12. Solo un bonus por tirada. Devuelve al hangar a los rivales de la casilla final.'],
  flightThree:['After one lap, enter your colour lane. Reach the finish exactly or bounce back. Land all four planes first to win.','绕场一圈后进本色跑道。到终点要点数正好，多出的格数往回走。先让 4 架飞机全部到站获胜。','繞場一圈後進本色跑道。到終點要點數正好，多出的格數往回走。先讓 4 架飛機全部到站獲勝。','Tras una vuelta entra en tu pista. Llega con el número exacto o retrocede el exceso. Gana quien aterrice sus 4 aviones.'],
  twentyOne:['Five hands against the dealer. Get close to 21 without going over. Aces count as 1 or 11. J, Q and K count as 10.','与庄家比 5 局，不超过 21 点且尽量大。A 算 1 或 11，J、Q、K 算 10。','與莊家比 5 局，不超過 21 點且儘量大。A 算 1 或 11，J、Q、K 算 10。','Juega cinco manos contra la banca. Acércate a 21 sin pasarte. As vale 1 u 11. J, Q y K valen 10.'],
@@ -3533,20 +4552,14 @@ const BayCopy=(()=>{
   you:['You','你','你','Tú'],cpu:['CPU','电脑','電腦','CPU'],turn:['Your turn','轮到你了','輪到你了','Tu turno'],wait:['Playing','行动中','行動中','Juega'],round:['Round','轮次','回合','Ronda'],
   roll:['Roll dice','掷骰子','擲骰子','Tirar'],buy:['Buy','买地','買地','Comprar'],build:['Build','升级','升級','Mejorar'],decline:['Pass','跳过','跳過','Pasar'],estate:['Value','总资产','總資產','Valor'],wallet:['Cash','现金','現金','Saldo'],fee:['Rent','租金','租金','Renta'],cost:['Cost','支出','支出','Coste'],skip:['Pass','放弃购买','放棄購買','Pasar'],sale:['Sold','卖地','賣地','Venta'],pass:['Lap bonus','过起点','過起點','Vuelta'],broke:['Out','出局','出局','Fuera'],dear:['Not enough cash','资金不足','資金不足','Sin saldo'],pier:['At the pier','到港奖励','到港獎勵','Muelle'],grant:['Harbour grant','码头补助','碼頭補助','Subsidio'],lucky:['Windfall','意外收获','意外收穫','Premio'],stay:['At home','自家地块','自家地塊','En casa'],bought:['Bought','买下','買下','Compró'],built:['Upgraded','升级','升級','Mejoró'],plot:['For sale','待售','待售','En venta'],home:['Upgrade','可升级','可升級','Mejorar'],history:['Turn log','回合记录','回合紀錄','Historial'],
   choose:['Pick a marble','点选己方棋子','點選己方棋子','Elige una canica'],land:['Pick a glowing space','选择亮起的落点','選擇亮起的落點','Elige el destino'],hint:['Hint','提示','提示','Pista'],zoom:['Zoom','放大','放大','Ampliar'],fit:['Fit','全图','全圖','Ajustar'],target:['Goal','目标区','目標區','Meta'],space:['Space','棋位','棋位','Casilla'],hops:['Linked jumps','连跳','連跳','Saltos'],
-  plane:['Plane','飞机','飛機','Avión'],launch:['Take off','起飞','起飛','Despegar'],base:['Hangar','机库','機庫','Hangar'],finish:['Landed','已到站','已到站','Llegó'],pick:['Pick a plane','选择飞机','選擇飛機','Elige avión'],six:['Roll 6 to launch','掷 6 起飞','擲 6 起飛','6 para salir'],again:['Roll again','再掷一次','再擲一次','Tira otra vez'],three:['Three sixes. Turn over','连续三个 6，换人','連續三個 6，換人','Tres 6. Fin del turno'],miss:['Needs a 6','未掷出 6','未擲出 6','Necesita 6'],sent:['Sent back','撞回','撞回','Devueltos'],steps:['Steps left','距终点','距終點','Faltan'],fly:['Move','前进','前進','Mover'],
+  plane:['Plane','飞机','飛機','Avión'],launch:['Take off','起飞','起飛','Despegar'],base:['Hangar','机库','機庫','Hangar'],finish:['Landed','已到站','已到站','Llegó'],pick:['Pick a plane','选择飞机','選擇飛機','Elige avión'],six:['Roll 1 or 6 to launch','掷 1 或 6 起飞','擲 1 或 6 起飛','Despega con 1 o 6'],again:['Roll again','再掷一次','再擲一次','Tira otra vez'],three:['Last roll','本回合最后一掷','本回合最後一擲','Última tirada'],miss:['Needs 1 or 6','需要 1 或 6','需要 1 或 6','Hace falta 1 o 6'],sent:['Sent back','撞回','撞回','Devueltos'],steps:['Steps left','距终点','距終點','Faltan'],fly:['Move','前进','前進','Mover'],
   hit:['Hit','要牌','要牌','Pedir'],stand:['Stand','停牌','停牌','Plantarse'],dealer:['Dealer','庄家','莊家','Banca'],soft:['Dealer stands on 17','庄家 17 点停牌','莊家 17 點停牌','Banca: 17 o más'],hand:['Hand','牌局','牌局','Mano'],deal:['Next hand','下一局','下一局','Otra mano'],host:['Waiting for the host','等待房主发牌','等待房主發牌','Espera al anfitrión'],win:['Win','获胜','獲勝','Victoria'],push:['Push','平局','平局','Empate'],loss:['Loss','输牌','輸牌','Derrota'],natural:['Blackjack','天生 21 点','天生 21 點','Blackjack'],bust:['Bust','爆牌','爆牌','Te pasaste'],total:['Score','积分','積分','Puntos'],final:['Final scores','最终得分','最終得分','Resultado final'],zero:['No bets · points only','仅积分 · 无下注','僅積分 · 無下注','Solo puntos'],winner:['Winner','胜者','勝者','Ganador'],tie:['Shared win','并列获胜','並列獲勝','Empate'],done:['Match over','对局结束','對局結束','Fin de partida'],back:['Back to games','返回大厅','返回大廳','Volver al menú'],yourHand:['Your hand','你的手牌','你的手牌','Tu mano']
  };
- const streets=[
- 'Pier|Coral|Reef|Tide|Cove|Sail|Fish|Dock|Palm|Shore|Surf|Sky|Park|Hill|Fern|Jazz|Quay|Boat|Fair|Port|Lime|Wind|Vista|Cape',
- '起点|珊瑚湾|礁石岛|潮汐|月牙湾|白帆街|渔市|码头巷|棕榈湾|海岸|浪花街|天空塔|公园|山顶|银蕨巷|爵士|渡口|帆船街|集市|深水港|柠檬巷|海风|观景台|海角',
- '起點|珊瑚灣|礁石島|潮汐|月牙灣|白帆街|漁市|碼頭巷|棕櫚灣|海岸|浪花街|天空塔|公園|山頂|銀蕨巷|爵士|渡口|帆船街|集市|深水港|檸檬巷|海風|觀景台|海角',
- 'Muelle|Coral|Arrecife|Marea|Bahía|Vela|Pesca|Dársena|Palma|Arena|Ola|Cielo|Parque|Loma|Flora|Jazz|Ribera|Barco|Feria|Puerto|Lima|Viento|Vista|Cabo'
- ].map(s=>s.split('|'));
  const idx=lang=>lang==='zh-Hans'||lang==='zh'?1:lang==='zh-Hant'?2:lang==='es'?3:0;
  const get=(key,lang)=>Object.hasOwn(rows,key)?rows[key][idx(lang)]:undefined;
  const word=key=>terms[key]?.[idx(Locale.code)]||get(key,Locale.code)||key;
- const street=i=>streets[idx(Locale.code)][i];
- return {get,word,street};
+
+ return {get,word};
 })();
 
 const Locale=(()=>{
@@ -4519,7 +5532,7 @@ class Room extends Base{
     const done=this.engine.winners!==null;
     this.event={id:++this.serial,kind:done?'won':'turn'};
     if(done)this.phase='end';
-    this.aiAt=now+(this.kind==='flight'?415:this.kind==='harbor'?620:this.kind==='mah'?480:this.kind==='dice'&&this.engine.revealed?1700:880);
+    this.aiAt=now+(this.kind==='flight'?960:this.kind==='harbor'?(this.engine.award?3150:this.engine.phase==='event'||this.engine.story||this.engine.joined>=0?2400:1760):this.kind==='mah'?480:this.kind==='dice'&&this.engine.revealed?1700:880);
     return true;
   }
   move(id,m,now){
@@ -4567,7 +5580,8 @@ const Party = (()=>{
     try {return JSON.parse(text)} catch {return}
   }
   const send=(ch,msg)=>ch?.send(JSON.stringify(msg));
-  function create({invite,solo,update,error,kind="bomb"}) {
+  function create({invite,solo,update,error,kind="bomb",players=2}) {
+    const protocol=kind==='bomb'?5:kind==='harbor'?6:kind==='flight'?4:3;
     const host=!invite,code=invite||key(),game=host?(kind==='bomb'?new BombTable():new Arcade.Room(kind,solo)):null;
     const links=new Map();
     let wire,server,live=true,locked=false,visible=false,lastSent=0,lastPing=0,heard=clock(),lastSeq=0;
@@ -4604,7 +5618,7 @@ const Party = (()=>{
         const m=read(raw),now=clock();
         if(!m)return;
         if(id<0){
-          if(m.op!=='hello'||m.version!==(kind==='bomb'?5:3)||m.kind!==kind)return ch.close();
+          if(m.op!=='hello'||m.version!==protocol||m.kind!==kind)return ch.close();
           clearTimeout(deadline);
           id=game.add();
           if(id<0){
@@ -4644,7 +5658,7 @@ const Party = (()=>{
         if(!locked && wire){locked=true;wire.lock()}
         update(m.view);
       };
-      send(ch,{op:'hello',version:kind==='bomb'?5:3,kind});
+      send(ch,{op:'hello',version:protocol,kind});
     }
     // Table messages contain only numbers, flags and short game tokens. No free-form markup.
     function safeTable(obj,depth=0){
@@ -4701,6 +5715,7 @@ const Party = (()=>{
         return;
       }
       if(!solo&&!wire)return;
+      if(solo&&PlayScene.has(kind)&&(document.hidden||document.getElementById('panel').open))return;
       for(const [id,l] of links)if(now-l.seen>9500)remove(id);
       if(game.step(now)||(solo && kind==='bomb' && practice(now))||now-lastSent>=(game.phase==='lobby'||game.phase==='end'||Object.hasOwn(Bay.games,kind)?1100:120))emit(now);
     }
@@ -4716,7 +5731,7 @@ const Party = (()=>{
     }
     const loop=setInterval(tick,32);
     if(solo){
-      const seats=({star:2,flight:2,twenty:1,harbor:3})[kind]||Math.min(4,Arcade.modes[kind][1]);
+      const seats=({star:2,flight:[2,3,4].includes(players)?players:2,twenty:1,harbor:3})[kind]||Math.min(4,Arcade.modes[kind][1]);
       for(let i=1;i<seats;i++)game.add();startMatch(clock());queueMicrotask(()=>emit());
     } else {
       (host?LanTransport.host:LanTransport.join)(code,host?accept:arrive,fail).then(handle=>{
@@ -5047,8 +6062,8 @@ const MahjongView=(()=>{
 <script>
 'use strict';
 const Gallery=(()=>{
-  const keys=['bomb','hero','spy','dice','brawl','war','land','mah','poker','harbor','star','twenty'];
-  const palette=['#ff7748','#9283ff','#b191ff','#ffac3b','#ff7367','#5cd4bf','#ff896d','#68d5a4','#73c5ff','#f08044','#8c78e7','#36ba94'];
+  const keys=['bomb','hero','spy','dice','brawl','war','land','mah','poker','harbor','star','flight','twenty'];
+  const palette=['#ff7748','#9283ff','#b191ff','#ffac3b','#ff7367','#5cd4bf','#ff896d','#68d5a4','#73c5ff','#f08044','#8c78e7','#3a9fde','#36ba94'];
   const t=Locale.t;
   const cover=k=>`<span class="illustration" aria-hidden="true" style="--image:var(--cover-${k})"></span>`;
   function size(k){
@@ -5057,7 +6072,7 @@ const Gallery=(()=>{
     const [min,max]=Arcade.modes[k];return min===max?min:min+'–'+max;
   }
   function poster(k,door){
-    const hero=k==='hero',bomb=k==='bomb',index=keys.indexOf(k),title=k==='star'?'boardDuo':k;
+    const hero=k==='hero',bomb=k==='bomb',index=keys.indexOf(k),title=k;
     const more=hero?'':`<button class="explain" data-game="${k}" data-act="howGame" aria-label="${Locale.escape(Locale.label(title)+' · '+(Locale.code.startsWith('zh')?'玩法':Locale.string(Locale.code,'how')))}">${icon('help')}</button>`;
     const head=`${cover(k)}<span class="cap">${icon('group')}${size(k)}</span>`;
     const localTable=k==='poker'&&document.documentElement.hasAttribute('data-arcade');
@@ -5259,9 +6274,968 @@ const Motion=(()=>{
 </script>
 <script>
 'use strict';
+/* Three playable scenes. Coordinates come from engine snapshots; artwork carries no player state. */
+const PlayScene=(()=>{
+  'use strict';
+  const has=key=>['flight','harbor','twenty'].includes(key);
+  const escape=Locale.escape,range=Bay.range;
+  const root=document.getElementById('app');
+  const panel=()=>document.getElementById('panel');
+  const tones=['#f33f46','#1ca5f7','#ffbe18','#19bd80','#bb84ff','#ff659c'];
+  const text={
+    pause:['Pause','暂停','暫停','Pausa'],menu:['Game menu','对局菜单','對局選單','Menú'],
+    playOn:['Resume','继续','繼續','Continuar'],live:['Live game','联机中','連線中','En línea'],
+    back:['Back to games','返回大厅','返回大廳','Volver al menú'],details:['Scores','战况','戰況','Marcador'],
+    buy:['Buy','买入','買入','Comprar'],stand:['Stand','停牌','停牌','Plantarse'],hit:['Hit','要牌','要牌','Pedir'],
+    owned:['Owned','已持有','已持有','En propiedad'],before:['Current rent','当前租金','當前租金','Renta actual'],
+    now:['Now','当前','目前','Ahora'],next:['Move here','落在这里','在這裡降落','Mover aquí'],
+    pair:['Pair','同组','同組','Pareja'],start:['Start','起点','起點','Salida'],
+    me:['You','自己','自己','Tú'],summary:['Results','结算','結算','Resultados'],
+    close:['Close','关闭','關閉','Cerrar'],resume:['Back to table','查看牌桌','查看牌桌','Ver mesa'],
+    rules:['How to play','玩法','玩法','Cómo jugar'],progress:['Finished','到达','到達','Llegadas'],
+    owner:['Owner','业主','業主','Propietario'],level:['Level','等级','等級','Nivel'],
+    target:['Destination','落点','落點','Destino'],send:['Return to lobby','返回房间','返回房間','Volver a sala'],
+    gap:['To finish','还差','還差','Faltan'],log:['Last moves','最近动态','最近動態','Últimos turnos']
+  };
+  function term(key){
+    const lang=Locale.code;
+    const idx=lang==='zh-Hans'||lang==='zh'?1:lang==='zh-Hant'?2:lang==='es'?3:0;
+    return text[key]?.[idx]||BayCopy.word(key);
+  }
+  const local=key=>Locale.string(Locale.code,key);
+  const paths={
+    pause:'<rect x="5" y="4" width="5" height="16" rx="2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" rx="2" fill="currentColor" stroke="none"/>',
+    menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+    start:'<path d="M6 3.5v17l14-8.5Z" fill="currentColor" stroke="none"/>',
+    plus:'<path d="M11 2 4 4a2 2 0 0 0-1.5 2.5L5 19"/><rect x="7" y="4" width="14" height="18" rx="2.5"/><path d="M14 9v8m-4-4h8"/>',
+    stand:'<path d="M6 12V6.4a1.5 1.5 0 1 1 3 0V11 4a1.6 1.6 0 0 1 3.2 0v7-8a1.6 1.6 0 0 1 3.2 0v9-6.5a1.55 1.55 0 0 1 3.1 0V14l1-1a1.65 1.65 0 0 1 2.5 2.1l-4 5.2a5 5 0 0 1-4 1.8h-3a6 6 0 0 1-5-2.7l-4-6.6a1.65 1.65 0 0 1 2.7-1.9L6 13Z"/>',
+    home:'<path d="M2 11 12 2l10 9M5 10v11h14V10M10 21v-7h4v7"/>',
+    up:'<path d="m4 12 8-8 8 8m-16 8 8-8 8 8"/>',
+    arrow:'<path d="M3 12h18m-7-7 7 7-7 7"/>',
+    flag:'<path d="M5 22V3q4-2 8 0t7 0v10q-4 2-7 0t-8 0"/>',
+    fly:'<path d="M20.8 3.2c-1.2-1.3-3.5-.4-4.9.9L12 8 3.8 6.5l-2 2 7.3 3.7-4 5-3 .1-1.3 1.4 3.4 1.1 1.1 3.4 1.4-1.3.1-3 5-4 3.7 7.3 2-2L16 12l4-4c1.3-1.4 2.1-3.7.8-4.8Z" fill="currentColor" stroke="none"/>',
+    star:'<path fill="currentColor" stroke="none" d="M12 1 15.7 8l7.5 1.2-5.5 5.6 1.3 7.7-7-3.6-7 3.6 1.3-7.7L.8 9.2 8.4 8Z"/>',
+    check:'<path d="M4 12.5 10 18l10-12"/>', x:'<path d="m6 6 12 12m0-12L6 18"/>',
+    trophy:'<path d="M7 3h10v5c0 8-10 8-10 0ZM7 5H3v1a6 6 0 0 0 6 6m8-7h4v1a6 6 0 0 1-6 6m-3 2v6m-5 1h10"/>'
+  };
+  const symbol=key=>`<svg class="ps-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">${paths[key]}</svg>`;
+  const coin=`<i class="ps-coin" aria-hidden="true">${symbol('star')}</i>`;
+  const noMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let view,g,kind,session,send,ready,act,last,selected=-1,inspect=-1,hideResults=false;
+  const token=i=>kind==='flight'?Bay.airSeat(view.people.length,i):i;
+  const tone=i=>tones[token(i)];
+  const name=i=>i===g.me?term('you'):session.solo?term('cpu')+' '+i:'P'+(view.people[i].id+1);
+  const mine=()=>g.turn===g.me&&!g.winners;
+  const playing=i=>g.turn===i&&!g.winners&&g.phase!=='reveal';
+  const active=()=>root.querySelector('.playSet');
+  const hue=i=>`--seat:${tone(i)}`;
+  const attrs=(label,enabled=true)=>`aria-label="${escape(label)}"${enabled?'':' disabled'}`;
+  const portraits=[[275,268],[763,270],[1254,269],[274,752],[763,752],[1253,753]];
+  function portrait(i){
+    const [x,y]=portraits[token(i)],w=449;
+    return `<span class="ps-face" style="--fx:${(x-w/2)*100/(1536-w)}%;--fy:${(y-w/2)*100/(1024-w)}%" aria-hidden="true"></span>`;
+  }
+  const labelScore=i=>kind==='flight'?term('progress')+' '+g.score[i]+'/4':
+    kind==='harbor'?(g.out[i]?term('broke'):term('wallet')+' '+g.coins[i]+' · '+term('estate')+' '+g.total[i]):
+    term('total')+' '+g.score[i];
+  const spotLabel=i=>name(i)+' · '+labelScore(i)+(playing(i)?' · '+(i===g.me?term('turn'):term('wait')):'');
+  function seat(i,extra=''){
+    const out=kind==='harbor'&&g.out[i];
+    return `<button type="button" class="ps-seat ${playing(i)?'is-turn':''} ${i===g.me?'is-me':''} ${out?'is-out':''}" data-seat="${i}" data-act="scoresTable" style="${hue(i)}" ${attrs(spotLabel(i))} title="${escape(spotLabel(i))}">
+      <span class="ps-portrait">${portrait(i)}${!session.solo&&i!==g.me?`<small class="ps-id">${view.people[i].id+1}</small>`:''}</span>${extra}</button>`;
+  }
+  function standings(){
+    return view.people.map((_,i)=>{
+      const w=!!g.winners?.includes(i),extra=kind==='twenty'?
+        `<span class="ps-ranks">${g.hands[i].map(cardText).join(' ')} · ${Bay.handValue(g.hands[i])}${g.result[i]?' · '+term(g.result[i])+' +'+Bay.points[g.result[i]]:''}</span>`:'';
+      return `<div class="ps-line ${w?'won':''}" style="${hue(i)}">${portrait(i)}
+      <b>${escape(name(i))}</b><span>${escape(labelScore(i))} ${w?symbol('trophy'):''}</span>${extra}</div>`;
+    }).join('');
+  }
+  function roundLabel(){
+    return (kind==='twenty'?term('hand'):term('round'))+' '+g.round+({flight:'',harbor:' / 12',twenty:' / 5'})[kind];
+  }
+  function menu(modal,details=false){
+    if(!active())return;
+    if(journey)finishVoyage();
+    if(kind==='harbor')return seaMenu(modal,details?'assets':'menu');
+    const info=details?`<div class="ps-scores">${standings()}</div>`:'';
+    const buttons=details?'':`<div class="ps-menu-grid">
+       <button type="button" data-act="rules">${icon('help')}${term('rules')}</button>
+       <button type="button" data-act="language">${icon('globe')}${escape(local('language'))}</button>
+       <button type="button" data-act="scoresTable">${symbol('trophy')}${term('details')}</button>
+       <button type="button" data-act="leaveTable">${icon('back')}${escape(local('exit'))}</button>
+     </div>`;
+    modal(escape(local(kind)),`<section class="ps-menu"><div class="ps-round">${roundLabel()}${!session.solo?' · '+term('live'):''}</div>${info}${buttons}
+       <button type="button" data-act="dismiss" class="ps-choice ps-gold">${symbol('start')}${term('playOn')}</button></section>`);
+    panel().scrollTop=0;
+  }
+  const dotMap={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  const pips=n=>dotMap[n].map(j=>`<i style="grid-area:${1+Math.floor(j/3)} / ${1+j%3}"></i>`).join('');
+  const diceAngles={1:[0,0],2:[0,-90],3:[90,0],4:[-90,0],5:[0,90],6:[0,180]};
+  function die(enabled,face,extra=''){
+    const n=face||1,[x,y]=diceAngles[n];
+    const faces=range(6).map(j=>`<span class="ps-face-${j+1} ${j+1===n?'top-face':''}">${pips(j+1)}</span>`).join('');
+    return `<button type="button" class="ps-die ${enabled?'is-lit':''} ${extra}" data-cmd="roll" data-number="${face}" ${attrs(enabled?term('roll'):term('roll')+' · '+n,enabled)}>
+      <span class="ps-pad" aria-hidden="true"></span><span class="ps-cube" aria-hidden="true" style="--ax:${x}deg;--ay:${y}deg">${faces}</span></button>`;
+  }
+  function summary(){
+    if(kind==='harbor')return seaResults();
+    const alone=kind==='twenty'&&view.people.length===1;
+    const title=alone?term('final')+' · '+g.score[0]+' / 15':g.winners.length>1?term('tie'):term('winner')+' · '+name(g.winners[0]);
+    if(hideResults)return `<button class="ps-return-results ps-choice ps-gold" data-cmd="review">${symbol('trophy')}${term('summary')}</button>`;
+    return `<div class="ps-cover"><div class="ps-summary" role="region" aria-label="${term('summary')}">
+      <button type="button" data-cmd="review" class="ps-hide" ${attrs(term('close'))}>${symbol('x')}</button>
+      <div class="ps-champs">${g.winners.map(i=>portrait(i)).join('')}</div>
+      <h2>${escape(title)}</h2>${kind==='twenty'?`<p>${term(g.result[g.me])} · ${Bay.handValue(g.hands[g.me])} / ${Bay.handValue(g.dealer)}</p>`:''}
+      ${alone?'':`<div class="ps-scores">${standings()}</div>`}
+      <div class="ps-replay">${ready}<button type="button" class="textBtn" data-act="${!session.solo&&session.host?'lobby':'leaveTable'}">${escape(local(session.solo?'back':session.host?'toRoom':'leave'))}</button></div></div></div>`;
+  }
+  // Register the existing 15 x 15 rule grid against the molded runway and parking sockets.
+  const cols=[53,105,157,209,261,313,373,425,478,536,588,640,692,744,796];
+  const rows=[423,476,529,582,635,689,748,801,854,913,965,1018,1071,1123,1177];
+  function tileXY([x,y]){
+    const px=y===7&&x<=6?54+51.45*x:y===7&&x>=8?486+51.6*(x-8):cols[x];
+    return [px/853,(rows[y]-380)/879];
+  }
+  function airXY(i,plane,pos){
+    if(pos<0){
+      const [x,y]=Bay.hangar[token(i)][plane];
+      const slotsX={1:119,4:262,10:589,13:733},slotsY={1:475,4:629,10:968,13:1121};
+      return [slotsX[x]/853,(slotsY[y]-380)/879];
+    }
+    const cell=pos<52?Bay.pathFlight[Bay.square(g.planes.length,i,pos)]:Bay.laneFlight[token(i)][pos-52];
+    return tileXY(cell);
+  }
+  const at=([x,y])=>`left:${(100*x).toFixed(4)}%;top:${(100*y).toFixed(4)}%;`;
+  function route(i,j,from,die){
+    const to=Bay.flyEnd(from,die);
+    if(to<0)return [];
+    const course=[airXY(i,j,from)];
+    if(from>=0)for(let step=1;step<=die;step++){
+      const p=from+step;
+      course.push(airXY(i,j,p>57?114-p:p));
+    }
+    if(from<0||from+die<to)course.push(airXY(i,j,to));
+    return course;
+  }
+  function choices(){
+    if(!mine()||g.phase!=='fly')return [];
+    return g.planes[g.me].flatMap((pos,j)=>{
+      const to=Bay.flyEnd(pos,g.die);
+      return to<0?[]:[{pos,j,to}];
+    });
+  }
+  const uniqueFrom=options=>new Set(options.map(c=>c.pos)).size;
+  function movePlane(button){
+    const j=Number(button.dataset.plane);
+    const available=choices();
+    if(!available.some(c=>c.j===j))return;
+    if(uniqueFrom(available)>1&&selected!==j){
+      selected=j;
+      render();
+      return;
+    }
+    send('fly',{plane:j});
+  }
+  function airMarkers(options){
+    const option=options.find(c=>c.j===selected)||(uniqueFrom(options)===1?options[0]:null);
+    if(!option)return '';
+    const {pos,j,to}=option;
+    const steps=route(g.me,j,pos,g.die);
+    const path=steps.slice(1,-1).map((p,i)=>`<i aria-hidden="true" class="ps-light" style="${at(p)}--step:${i}"></i>`).join('');
+    const last=steps.at(-1),endLabel=to===57?term('finish'):to===0?term('launch'):term('next')+' · '+Math.abs(to-pos);
+    const bonus=pos>=0&&to>pos+g.die;
+    let arc='';
+    if(bonus){
+      const a=steps.at(-2);
+      const [x,y]=a.map(n=>n*100),[u,s]=last.map(n=>n*100);
+      const midX=(x+u)/2+(s-y)*.14,midY=(y+s)/2-(u-x)*.14;
+      arc=`<svg class="ps-hop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${x} ${y}Q${midX} ${midY} ${u} ${s}"/></svg>`;
+    }
+    // The arrow is only necessary for a bounce back to the very same square.
+    return path+arc+`<button type="button" class="ps-destination ${to===pos?'same':''}" data-cmd="airChoice" data-plane="${j}" style="${at(last)}" ${attrs(endLabel)}><i></i></button>`;
+  }
+  function flightBoard(){
+    const options=choices(),groups=new Map();
+    // The left rim is still on the outer circuit, not the first tile of the red runway.
+    const rim=50;
+    let html=`<i class="ps-inlay" aria-hidden="true" style="${at(tileXY(Bay.pathFlight[rim]))}--color:${tones[rim%4]}"></i>`;
+    const isSelecting=uniqueFrom(options)>1;
+    for(let i=0;i<g.planes.length;i++){
+      const [x,y]=airXY(i,0,20);
+      html+=`<i aria-hidden="true" class="ps-fast" style="${at([x,y])}${hue(i)}"></i>`;
+      g.planes[i].forEach((pos,j)=>{
+        if(pos===57)return;
+        const point=airXY(i,j,pos),key=point.join();
+        if(!groups.has(key))groups.set(key,{i,j,pos,point,n:0});
+        groups.get(key).n++;
+      });
+    }
+    for(const {point,i,j,pos,n} of groups.values()){
+      const can=i===g.me&&options.some(o=>o.j===j);
+      const chosen=can&&(!isSelecting||j===selected);
+      const label=`${name(i)} · ${term('plane')} ${j+1} · ${pos<0?term('base'):term('steps')+' '+(57-pos)}${n>1?' × '+n:''}`;
+      html+=`<button type="button" class="ps-plane ${pos<0?'parked':''} ${can?'available':''} ${chosen?'chosen':''}" data-cmd="airChoice" data-player="${i}" data-plane="${j}" data-at="${pos}" data-color="${token(i)}" style="${at(point)}${hue(i)}" ${attrs(label,can)} ${can&&isSelecting?'aria-pressed="'+chosen+'"':''}>
+         <i class="ps-jet"></i>${n>1?`<b>×${n}</b>`:''}</button>`;
+    }
+    return html+airMarkers(options);
+  }
+  function flightSeat(i){
+    const count=g.score[i];
+    return seat(i,count?`<span class="ps-landed" aria-hidden="true">${symbol('star').repeat(count)}</span>`:'');
+  }
+  function flight(){
+    const others=range(g.planes.length).filter(i=>i!==g.me);
+    const noFlight=g.planes[g.me].every(n=>n<0||n===57);
+    const didMiss=g.last[1]===-1&&g.last[0]===g.me;
+    const hint=mine()&&g.phase==='roll'&&noFlight||didMiss;
+    return `<div class="ps-flight-map">
+      <div class="ps-air">${flightBoard()}</div>
+      ${die(mine()&&g.phase==='roll',g.die)}
+      ${hint?`<span class="ps-takeoff" role="img" aria-label="${term('six')}"><i>${pips(1)}</i><i>${pips(6)}</i>${symbol('fly')}</span>`:''}
+      ${g.sixes>0?`<span class="fz-rolls" role="img" aria-label="${g.sixes}/3">${range(3).map(n=>`<i class="${n<g.sixes?'on':''}"></i>`).join('')}</span>`:''}
+      </div>
+      <div class="ps-guests" data-count="${others.length}">${others.map(flightSeat).join('')}</div>
+      <div class="ps-local">${flightSeat(g.me)}</div>`;
+  }
+// The immutable harbour artwork is registered to the same 24 tile centers.
+  const harX=[105,226,342,456,571,688,805],harY=[416,519,627,738,843,951,1055];
+  function harXY(tile){
+    const [c,r]=tile<6?[6-tile,6]:tile<12?[0,12-tile]:tile<18?[tile-12,0]:[6,tile-18];
+    return [harX[c]/911,(harY[r]-355)/786];
+  }
+  const regionPaint=['#ee7953','#f3b92b','#13b793','#3dbbec','#ab84e4','#ec6c98','#5c89ef','#8db947'];
+  const cellIndex=x=>Bay.district(x)*2+x%3-1;
+  const artSeat=i=>`--sx:${i%2*100}%;--sy:${Math.floor(i%4/2)*100}%`;
+  const model=x=>{
+    if(!Bay.plot(x))return glyph(x===0?'flag':x%6===0?'boat':'star');
+    const i=cellIndex(x);
+    return `<i class="nz-model nz-${'abcd'[Math.floor(i/4)]}" style="${artSeat(i)}" aria-hidden="true"></i>`;
+  };
+  const storySprites=['found','lost','rest','block','repair','pair','cash','winner',
+    'annex','demolish','raise','lower','growth','fall','ferry','lap','wing','rubble','boat','prize'];
+  const eventIcon=key=>{
+    const i=storySprites.indexOf(key),sheet=['tales','rewards','projects','voyages','buildings'][Math.floor(i/4)];
+    return `<i class="nz-story-art nz-${sheet}" data-art="${key}" style="${artSeat(i)}" aria-hidden="true"></i>`;
+  };
+  const prospective=x=>Bay.metrics(Bay.buildingChange(g,x,g.phase),x);
+  const ground=x=>Bay.price(x,g.growth);
+  const income=x=>Bay.rent(g.own,g.level,x,g.growth,g);
+  const market=x=>Bay.value(g.own,g.level,x,g.growth,g);
+  const eventPhase=k=>g.phase==='event'&&g.story?.kind===k;
+  const landChoice=()=>g.phase==='event'&&Bay.landEvents.includes(g.story?.kind);
+  const harmful=k=>['lower','demolish','fall'].includes(k);
+  const targets=()=>Bay.optionsFor(g,g.turn,g.story?.kind);
+  const propertyLabel=x=>{
+    if(!Bay.plot(x))return x===0?term('start'):x%6===0?term('grant'):nzTerm('chance');
+    const owner=g.own[x],r=owner<0?ground(x)/4:income(x);
+    return [nzTerm('lot'),owner>=0?name(owner):'',g.broken[x]?nzTerm('ruin'):'',g.annex[x]?nzTerm('annex'):'',term('estate')+' '+market(x),term('fee')+' '+r].filter(Boolean).join(' · ');
+  };
+  const offsetAt=(n,j)=>n<=1?[25,-25]:n===2?[j*42-21,0]:n===3?[[0,-20],[-22,17],[22,17]][j]:[j%2?21:-21,j<2?-21:21];
+  function pins(x){
+    const players=g.pos.flatMap((loc,i)=>loc===x&&!g.out[i]?[i]:[]);
+    return players.map((i,j)=>{
+      const [dx,dy]=offsetAt(players.length,j);
+      return `<span aria-hidden="true" class="ps-pawn" data-marker="${i}" style="${hue(i)};left:${50+dx}%;top:${50+dy}%"><i></i></span>`;
+    }).join('');
+  }
+  function portBoard(){
+    const decision=['buy','build'].includes(g.phase)&&!g.winners;
+    const active=decision?g.pos[g.turn]:g.last>=0?g.pos[g.last]:-1;
+    const choosing=landChoice(),list=choosing?targets():[];
+    const look=choosing?selected:inspect>=0?inspect:active;
+    let html='',links='';
+    for(let x=0;x<24;x++){
+      const owner=g.own[x],real=Bay.plot(x),same=real&&Bay.mate(x)===look;
+      const pair=Bay.paired(g.own,x,g),can=choosing&&list.includes(x)&&mine();
+      const stamp=g.growth[x]?`<i class="nz-boom ${g.growth[x]<0?'nz-down':''}">${glyph(g.growth[x]<0?'drop':'rise')}</i>`:'';
+      const extension=g.annex[x]?`<span class="nz-annex">${eventIcon('wing')}</span>`:'';
+      const badge=owner>=0?`<span class="ps-deed" data-owner="${owner}">${g.level[x]?symbol('star').repeat(g.level[x]):symbol('flag')}</span>`:'';
+      const toneVar=real?'--region:'+regionPaint[Bay.district(x)]+';':'';
+      const flags=[real?'land':'stop',x>12&&x<18||x>0&&x<6?'across':'sideways',look===x?'lit':'',same&&(!choosing||selected>=0)?'paired':'',pair?'linked':'',can?'is-target':'',g.growth[x]?'appreciated':'',g.broken[x]?'nz-damaged':'',can&&harmful(g.story.kind)?'adverse':'',can&&selected===x?'chosen':''].join(' ');
+      const ruin=g.broken[x]?`<span class="nz-site">${eventIcon('rubble')}</span>`:'';
+      const landmark=real?`<i class="nz-base">${model(x)}${ruin}</i>`:x===0?`<i class="nz-port">${eventIcon('lap')}</i>`:'';
+      const cmd=can?`data-cmd="targetPlot" data-picked="${x}"`:`data-cmd="look"`;
+      html+=`<button type="button" ${cmd} data-plot="${x}" class="ps-plot ${flags}" style="${at(harXY(x))}${toneVar}${owner>=0?hue(owner):''}" aria-pressed="${choosing?selected===x:inspect===x}" ${attrs((can?nzTerm(g.story.kind)+' · ':'')+propertyLabel(x),g.phase!=='event'||can)}>${landmark}${stamp}${extension}${badge}${pins(x)}</button>`;
+      if(pair&&x%3===1){
+        const next=harXY(x+1),mid=harXY(x).map((n,j)=>(n+next[j])/2);
+        links+=`<i class="nz-link ${x<6||x>=12&&x<18?'':'vertical'}" aria-hidden="true" style="${at(mid)}${hue(owner)}">${glyph('link')}</i>`;
+      }
+    }
+    return html+links+(inspect>=0?inspection(inspect):'');
+  }
+  function inspection(x){
+    const i=g.own[x],real=Bay.plot(x),r=i<0?ground(x)/4:income(x);
+    const detail=real?`<span class="nz-inspect-value">${i<0?glyph('key'):portrait(i)}${money(market(x))}</span>
+      <span class="nz-inspect-value rent">${glyph('rent')}${money(r)}</span>`:
+      x===0?`<span class="nz-inspect-value">${glyph('laps')}${money(Bay.lapCash,1)}</span>`:
+      x%6===0?`<span class="nz-inspect-value">${glyph('collect')}${money(({6:70,12:90,18:80})[x])}</span>`:
+      `<span class="nz-possibilities">${Bay.eventKinds.map(eventIcon).join('')}</span>`;
+    const extra=real?`<span class="nz-neighbours">${model(x)}${glyph('link')}${model(Bay.mate(x))}</span>`:'';
+    const improvements=g.broken[x]?eventIcon('rubble'):(g.annex[x]?eventIcon('wing'):'')+symbol('star').repeat(g.level[x]);
+    return `<button type="button" class="ps-lotinfo ${!real&&x%6?'nz-event-list':''}" data-cmd="look" data-plot="-1" ${attrs(propertyLabel(x)+' · '+term('close'))}>
+      <span class="nz-hero">${x===0?eventIcon('lap'):model(x)}</span>${detail}${extra}<span class="nz-assets-mark">${improvements}</span>${glyph('x')}</button>`;
+  }
+  function portSeat(i){
+    const block=eventPhase('block'),target=block&&mine()&&targets().includes(i),active=playing(i);
+    const waiting=g.wait[i],skipped=g.skipped.includes(i);
+    const command=target?`data-cmd="story" data-picked="${i}"`:'data-act="scoresTable"';
+    const badge=waiting||skipped?`<i class="nz-delay ${waiting?'':'ended'}">${glyph('hourglass')}</i>`:'';
+    return `<button type="button" class="ps-seat ${active?'is-turn':''} ${i===g.me?'is-me':''} ${g.out[i]?'is-out':''} ${target?'is-target':''}" data-seat="${i}" ${command} style="${hue(i)}" ${attrs((target?nzTerm('block')+' · ':'')+spotLabel(i),!block||target)}>
+      <span class="ps-portrait">${portrait(i)}${badge}</span>
+      <span class="ps-funds">${g.out[i]?glyph('x'):coin+money(g.coins[i])}</span></button>`;
+  }
+  function waterfront(x){
+    const next=prospective(x),buy=g.phase==='buy',pairedBuy=next.paired&&(buy||g.broken[x]);
+    return `<div class="nz-dock ${g.broken[x]?'restoring':''}" aria-label="${term('fee')} ${next.fee}">
+      <span class="nz-mini">${g.broken[x]?eventIcon('repair'):model(x)}${pairedBuy?glyph('link'):''}</span>
+      <span class="nz-yield ${buy?'':'upgrading'}">${glyph('rent')}${buy?'':money(income(x))+glyph('arrow')}${money(next.fee)}</span>
+      ${pairedBuy?`<span class="nz-preview-pair">${model(Bay.mate(x))}</span>`:''}
+    </div>`;
+  }
+  function quote(before,after){
+    return `<span class="nz-benefit">
+      <span>${glyph('key')}${money(before.worth)}${glyph('arrow')}${money(after.worth)}</span>
+      <span>${glyph('rent')}${money(before.fee)}${glyph('arrow')}${money(after.fee)}</span></span>`;
+  }
+  function projectCard(k,x,before,after,preview){
+    const losing=harmful(k);
+    const event=k==='raise'&&g.broken[x]?'repair':k;
+    return `<div class="nz-last nz-project ${losing?'negative':''} ${preview?'is-preview':'is-settled'}" data-story="${k}" data-parcel="${x}">
+      <span class="nz-scene-pair">${model(x)}${eventIcon(event)}</span>
+      ${quote(before,after)}</div>`;
+  }
+  function eventBody(){
+    const {kind:k,amount}=g.story,select=k==='block'||landChoice();
+    if(landChoice()&&selected>=0){
+      return projectCard(k,selected,Bay.metrics(g,selected),Bay.metrics(Bay.buildingChange(g,selected,k),selected),true);
+    }
+    const picture=eventIcon(k);
+    const cue=select?glyph('point'):k==='rest'?glyph('hourglass'):k==='ferry'?`<span class="nz-transfer">${glyph('flag')}${money(amount,1)}</span>`:
+      `<span class="nz-transfer ${k==='lost'?'debit':'credit'}">${glyph(k==='lost'?'give':'collect')}${money(amount,k==='lost'?-1:1)}</span>`;
+    const tag=select?'div':'button';
+    const activate=select?'':`type="button" data-cmd="story" ${attrs(nzTerm(k)+(amount?' '+amount:''),mine())}`;
+    return `<div class="nz-event ${k}" data-story="${k}">
+      <${tag} class="nz-scene-icon" ${activate}>${picture}${cue}</${tag}></div>`;
+  }
+  function lastMoment(){
+    if(g.winners)return '';
+    if(g.joined>=0){
+      const t=g.joined,worth=market(t),fee=income(t);
+      return `<div class="nz-last connected">${eventIcon('pair')}<span class="nz-benefit">
+        <span>${glyph('key')}${money(worth*2/3)}${glyph('arrow')}${money(worth)}</span>
+        <span>${glyph('rent')}${money(fee/2)}${glyph('arrow')}${money(fee)}</span></span></div>`;
+    }
+    if(g.story?.resolved){
+      const s=g.story,k=s.kind;
+      if(Bay.landEvents.includes(k))return projectCard(k,s.target,s.before,s.after,false);
+      if(k==='ferry')return `<div class="nz-last ferry">${eventIcon('ferry')}${glyph('flag')}${money(s.amount,1)}</div>`;
+      const target=k==='block'?portrait(s.target):k==='rest'?portrait(s.actor):money(s.amount,k==='lost'?-1:1);
+      return `<div class="nz-last ${k}">${eventIcon(k)}${glyph(k==='rest'||k==='block'?'hourglass':k==='lost'?'give':'collect')}${target}</div>`;
+    }
+    if(g.last<0||!g.log.length)return '';
+    const record=g.log.find(r=>r[0]!=='paused');
+    if(!record)return '';
+    const [what,who,a,b]=record;
+    if(what==='rent')return `<div class="nz-last rent">${portrait(who)}${money(b)}${glyph('arrow')}${portrait(a)}</div>`;
+    if(['pass','grant'].includes(what))return `<div class="nz-last">${what==='pass'?eventIcon('lap'):glyph('boat')}${money(a,1)}${glyph('arrow')}${portrait(who)}</div>`;
+    if(['built','bought','dear','repair','cleared'].includes(what))return `<div class="nz-last">${portrait(who)}${glyph(({built:'up',dear:'x',repair:'tools',cleared:'ruin'})[what]||'key')}${model(a)}</div>`;
+    return '';
+  }
+  function harbor(){
+    const others=range(g.pos.length).filter(i=>i!==g.me);
+    const x=g.pos[g.turn],buy=g.phase==='buy',decision=!g.winners&&(buy||g.phase==='build');
+    const price=decision?(buy?ground(x):Bay.upgrades(x)):0;
+    const event=g.phase==='event';
+    const examining=inspect>=0;
+    const dock=examining?'':decision?waterfront(x):event?eventBody():lastMoment();
+    let actions='';
+    if(examining)actions=`<button type="button" class="ps-choice ps-water ps-look-end" data-cmd="look" data-plot="-1" ${attrs(term('close'))}>${glyph('x')}</button>`;
+    else if(decision){
+      actions=`<button type="button" class="ps-choice ps-water nz-pass" data-cmd="decline" ${attrs(term('decline'),mine())}>${glyph('pass')}</button>
+        <button type="button" class="ps-choice ps-gold ps-purchase" data-cmd="${g.phase}" ${attrs((g.broken[x]?nzTerm('repair'):term(g.phase))+' '+price,mine())}>${glyph(buy?'key':g.broken[x]?'tools':'up')}${money(price)}</button>`;
+    }else if(event){
+      if(landChoice()&&selected>=0&&mine()){
+        actions=`<button type="button" class="ps-choice ps-water nz-pass" data-cmd="undoPlot" ${attrs(term('close'))}>${glyph('x')}</button>
+          <button type="button" class="ps-choice ps-gold nz-ok" data-cmd="story" data-picked="${selected}" ${attrs(nzTerm(g.story.kind))}>${glyph('check')}</button>`;
+      }else if(!landChoice()&&g.story.kind!=='block')actions=`<button type="button" class="ps-choice ps-gold nz-ok" data-cmd="story" ${attrs(nzTerm(g.story.kind),mine())}>${glyph('check')}</button>`;
+    }else if(!g.winners)actions=die(mine(),g.die);
+    const receipt=g.award&&g.award.reason==='lap'&&g.pos[g.award.actor]!==0&&!g.winners&&!examining?
+      `<div class="nz-lap-notice" role="status">${glyph('flag')}${money(g.award.cash,1)}</div>`:'';
+    return `<div class="ps-port-map"><div class="ps-city">${portBoard()}${receipt}</div></div>
+     <div class="ps-guests" data-count="${others.length}">${others.map(portSeat).join('')}</div>
+     <span class="ps-round-count" aria-label="${roundLabel()}">${range(12).map(n=>`<i class="${n===g.round-1?'now':n<g.round-1?'past':''}"></i>`).join('')}</span>
+     ${dock}
+     <div class="ps-port-actions"><div class="ps-local">${portSeat(g.me)}</div>${actions}</div>`;
+  }
+// Quiet by design: all descriptive copy here is only exposed to assistive technology.
+  const nzWords={
+    annex:['Add an annex','加盖附楼','加蓋附樓','Ampliar'],
+    demolish:['Clear rival buildings','拆除对手建筑','拆除對手建築','Demoler'],
+    raise:['Upgrade one level','升一级','升一級','Subir un nivel'],
+    lower:['Remove one level','降一级','降一級','Bajar un nivel'],
+    fall:['Lower the land price','地价下调','地價下調','Bajar el precio'],
+    ferry:['Sail back to start','返航回起点','返航回起點','Regresar a la salida'],
+    lap:['Lap bonus','绕圈奖励','繞圈獎勵','Vuelta completada'],
+    repair:['Rebuild','重建','重建','Reconstruir'],
+    ruin:['Cleared site','待重建','待重建','Solar vacío'],
+    fast:['Skip motion','跳过动画','跳過動畫','Saltar animación'],
+    lot:['Property','地块','地塊','Parcela'],chance:['Surprise','惊喜事件','驚喜事件','Sorpresa'],
+    found:['Found coins','捡到金币','撿到金幣','Monedas encontradas'],lost:['Lost coins','丢失金币','遺失金幣','Monedas perdidas'],
+    rest:['Miss the next turn','下一回合停一次','下一回合停一次','Pierdes el próximo turno'],
+    block:['Make a rival miss a turn','指定一位对手停一回合','指定一位對手停一回合','Elige a quien pierde un turno'],
+    growth:['Choose a plot to appreciate','选一块地升值','選一塊地升值','Elige una parcela para revalorizarla'],
+    quit:['End session','结束对局','結束對局','Terminar sesión'],money:['Property values','房产增值','房產增值','Valor de las propiedades']
+  };
+  function nzTerm(k){
+    return nzWords[k]?.[Locale.code==='es'?3:Locale.code==='zh-Hant'?2:Locale.code.startsWith('zh')?1:0]||term(k);
+  }
+  const nzPaths={
+    wing:'M2 21V8l7-5 7 5v13M2 21h20V11h-6m3-5v4m-2-2h4M7 21v-8h4v8',
+    tools:'M4 20 15 9m-5-4 3-3 8 8-3 3zM3 17l4 4M4 3l5 5m5 6 6 6m-4-1 3-3',
+    ruin:'M3 21V7l5 4 3-7 4 9 6-5v13ZM9 21v-5h5v5',
+    fast:'M3 5v14l8-7Zm10 0v14l8-7Z',
+    drop:'M3 6l7 7 4-4 8 10m-7 0h7v-7',
+    boat:'M2 15h20l-4 6H6zM4 12h6V3l-6 9Zm10-9v9h6Z',
+    key:'M12 9a5 5 0 1 1-2-3l10-4 2 4-2 1-1-2-3 1 1 2-5 2M6 12h.01',
+    pass:'m5 5 8 7-8 7M18 5v14',
+    rise:'M3 18 10 11l4 4 8-10m-7 0h7v7',
+    rent:'M2 10 11 3l9 7M5 9v11h6M20 12v9m-4-4 4 4 3-4',
+    laps:'M4 6v6h6M4 12a8 8 0 1 1 2 5',
+    collect:'M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5',
+    give:'M12 16V3M7 8l5-5 5 5M3 14v6h18v-6',
+    link:'M11 6H8a6 6 0 0 0 0 12h3m2 0h3a6 6 0 0 0 0-12h-3m-5 6h8',
+    hourglass:'M5 3h14M5 21h14M7 3v3c0 3 3 5 5 6 2-1 5-3 5-6V3M7 21v-3c0-3 3-5 5-6 2 1 5 3 5 6v3m-7-2h4',
+    point:'M9 12V4a1.8 1.8 0 1 1 3.6 0v6l5 1q3 .5 3 4l-2 7H9l-5-8c-1.4-2.8.6-3.8 2.3-2.2L9 14Z',
+    purse:'M3 7h15a3 3 0 0 1 3 3v9H3V6l13-4v5m5 5h-6v4h6',
+    homeOut:'M3 22V3h12v3m0 12v4H3m5-10h13m-5-5 5 5-5 5',
+    help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01',
+    again:'M3 4v6h6M3.5 10a9 9 0 1 1 2 8',
+    chart:'M4 21v-7h3v7zM11 21V4h3v17zM18 21V9h3v12Z'
+  };
+  function glyph(id){
+    return nzPaths[id]?`<svg viewBox="0 0 24 24" class="ps-symbol g-${id}" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3"><path d="${nzPaths[id]}"/></svg>`:symbol(id);
+  }
+  // Cash is the only printed information. Format the integer supplied by the host, without abbreviating.
+  const cashFormat=new Intl.NumberFormat('en-NZ',{maximumFractionDigits:0});
+  function money(amount,direction=0){
+    const n=Math.max(0,Math.trunc(amount));
+    const sign=direction>0?'+':direction<0?'−':'';
+    return `<span class="nz-money ${direction?direction>0?'inflow':'outflow':''}" data-value="${n}" data-length="${String(n).length}">${sign}$${cashFormat.format(n)}</span>`;
+  }
+  const nzButton=(action,mark,label,cls='')=>`<button type="button" data-act="${action}" class="ps-choice ${cls||'ps-water'}" ${attrs(label)}>${glyph(mark)}</button>`;
+  function bankOverview(){
+    const order=view.people.map((_,i)=>i);
+    if(g.winners)order.sort((a,b)=>Number(g.winners.includes(b))-Number(g.winners.includes(a))||g.total[b]-g.total[a]);
+    return `<div class="nz-bank">${order.map(i=>{
+      const won=g.winners?.includes(i);
+      return `<div class="nz-row ${won?'won':''}" aria-label="${escape(spotLabel(i))}">${portrait(i)}
+        <span class="nz-assets">${glyph('purse')}${money(g.coins[i])}</span>
+        <span class="nz-assets">${glyph('chart')}${money(g.total[i])}</span>
+        ${won?symbol('trophy'):g.out[i]?symbol('x'):g.wait[i]?glyph('hourglass'):''}
+      </div>`;
+    }).join('')}</div>`;
+  }
+  function seaMenu(modal,mode){
+    const back=nzButton('dismiss','start',term('playOn'),'ps-gold');
+    let body='',label=term('menu');
+    if(mode==='leave'){
+      label=nzTerm('quit');
+      body=`<div class="nz-confirm">${glyph('homeOut')}<span>${nzButton('dismiss','x',term('close'))}${nzButton('home','check',label,'ps-gold')}</span></div>`;
+    }else if(mode==='guide'){
+      label=nzTerm('money');
+      const unit=Bay.price(1);
+      body=`<div class="nz-guide-pair">${model(1)}${glyph('link')}${model(2)}${glyph('arrow')}${eventIcon('pair')}</div>
+        <div class="nz-chart" aria-label="${label}">
+          <div>${glyph('key')}${money(unit)}${glyph('arrow')}${money(unit*1.5)}</div>
+          <div>${glyph('rent')}${money(unit/4)}${glyph('arrow')}${money(unit/2)}</div>
+          <div>${eventIcon('growth')}${money(unit)}${glyph('arrow')}${money(unit*1.2)}</div>
+        </div>
+        <div class="nz-guide-footer">${nzButton('nzMenu','menu',term('menu'))}${back}</div>`;
+    }else if(mode==='assets'){
+      label=term('details');
+      body=bankOverview()+`<div class="nz-guide-footer">${nzButton('nzGuide','help',nzTerm('money'))}${back}</div>`;
+    }else{
+      body=`<div class="nz-emblem">${portrait(g.me)}</div><div class="nz-dials">
+        ${nzButton('nzGuide','help',term('rules'))}${nzButton('scoresTable','chart',term('details'))}${nzButton('leaveTable','homeOut',local('exit'))}
+        ${back}</div>`;
+    }
+    modal('',`<section class="ps-menu nz-menu">${body}</section>`);
+    const d=panel();
+    d.querySelector('#modalTitle')?.setAttribute('aria-label',label);
+    d.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
+    d.scrollTop=0;
+  }
+  function seaResults(){
+    if(hideResults)return `<button class="ps-return-results ps-choice ps-gold" data-cmd="review" ${attrs(term('summary'))}>${symbol('trophy')}</button>`;
+    const player=view.people.find(p=>p.id===view.self);
+    const mayPlay=session.solo||!session.host||view.canStart;
+    const launch=session.host?'start':'ready',set=!session.host&&player?.ready;
+    return `<div class="ps-cover"><div class="ps-summary nz-summary" role="region" aria-label="${term('summary')}">
+      <button class="ps-hide" data-cmd="review" ${attrs(term('close'))}>${symbol('x')}</button>
+      <div class="nz-award">${eventIcon('winner')}</div>
+      ${bankOverview()}
+      ${!session.solo?`<div class="nz-ready-strip">${view.people.slice(1).map((p,i)=>`<span class="${p.ready?'ready':''}">${portrait(i+1)}${p.ready?glyph('check'):glyph('hourglass')}</span>`).join('')}</div>`:''}
+      <div class="ps-replay">
+      ${nzButton(!session.solo&&session.host?'lobby':'leaveTable','homeOut',term('back'))}
+      <button type="button" data-act="${launch}" class="ps-choice ps-gold" ${attrs(local(set?'unready':'again'),mayPlay)} ${session.host?'':'aria-pressed="'+Boolean(set)+'"'}>${glyph(session.host?'again':set?'x':'check')}</button></div>
+    </div></div>`;
+  }
+  function nzMotion(){
+    const q=s=>root.querySelector(s);
+    const stage=q('.playSet');
+    // Particles travel from the actual tile or character to the real receiving seat.
+    function deliver(start,end,shape,pieces=1){
+      if(!start||!end||!stage)return;
+      const a=start.getBoundingClientRect(),b=end.getBoundingClientRect(),h=stage.getBoundingClientRect();
+      const x=a.x+a.width/2-h.x,y=a.y+a.height/2-h.y,dx=b.x+b.width/2-h.x-x,dy=b.y+b.height/2-h.y-y;
+      for(let i=0;i<pieces;i++){
+        const bit=document.createElement('span');
+        bit.className='nz-spark';bit.setAttribute('aria-hidden','true');bit.style.left=x+'px';bit.style.top=y+'px';bit.innerHTML=shape;stage.append(bit);
+        const frames=[];
+        for(let j=0;j<=18;j++){
+          const t=j/18,arc=Math.sin(t*Math.PI);
+          frames.push({transform:`translate(${t*dx+arc*(i-(pieces-1)/2)*14}px,${dy*t-arc*Math.min(92,h.height*.13)}px) rotate(${t*360}deg) scale(${.55+arc*.78})`,opacity:Math.min(1,arc*6)});
+        }
+        const animation=bit.animate(frames,{duration:750,delay:i*75,fill:'both',easing:'ease-in-out'});
+        animation.onfinish=()=>bit.remove();
+      }
+    }
+    const badge=i=>q(`[data-seat="${i}"] .ps-portrait`);
+    const tile=i=>q(`.ps-plot[data-plot="${i}"]`);
+    const s=g.story,origin=q('.nz-last .nz-story-art,.nz-last.growth .nz-model')||tile(g.pos[g.last]);
+    if(last.phase==='event'&&s?.resolved){
+      if(s.kind==='block'||s.kind==='rest')deliver(origin,badge(s.target>=0?s.target:s.actor),glyph('hourglass'));
+    }
+    if(g.joined>=0&&last.phase==='buy'){
+      deliver(tile(g.joined),tile(Bay.mate(g.joined)),glyph('link'));
+    }
+    for(let i=0;i<g.coins.length;i++){
+      const paid=g.award?.actor===i&&(last.phase==='roll'||(last.phase==='event'&&g.award.reason==='ferry'));
+      const delta=g.coins[i]-last.coins[i]-(paid?g.award.cash:0);
+      if(!delta)continue;
+      const source=s?origin:tile(g.pos[g.last]);
+      deliver(delta>0?source:badge(i),delta>0?badge(i):source,coin,Math.max(2,Math.min(6,Math.ceil(Math.abs(delta)/20))));
+    }
+  }
+// The dealer's second card is absent from the view until the host settles the hand.
+  const suits=['♠','♥','♦','♣'],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const cardText=n=>ranks[n%13]+suits[Math.floor(n/13)];
+  const shapes=[
+    'M12 1C10 5 1 9 1 15c0 5 6 7 10 2-.3 2.4-1.2 4.2-2.7 6h7.4c-1.5-1.8-2.4-3.6-2.7-6 4 5 10 3 10-2C23 9 14 5 12 1Z',
+    'M12 22C7 17 1 13 1 7.8 1 1.6 8-1 12 5 16-1 23 1.6 23 7.8 23 13 17 17 12 22Z',
+    'M12 0 21 12 12 24 3 12Z',
+    'M12 1a5.5 5.5 0 0 0-4 9.4A5.5 5.5 0 1 0 11 17c0 2-1 4-2.5 6h7c-1.5-2-2.5-4-2.5-6a5.5 5.5 0 1 0 3-6.6A5.5 5.5 0 0 0 12 1Z'
+  ];
+  const suitMark=(s,style='')=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" style="${style}"><path d="${shapes[s]}"/></svg>`;
+  const court=r=>`<div class="ps-court"><svg viewBox="0 0 60 42" aria-hidden="true" fill="currentColor"><path d="M4 12l13 9L30 5l13 16 13-9-5 22H9ZM10 37h40v4H10Z"/><circle cx="4" cy="10" r="3.5"/><circle cx="30" cy="4" r="3.5"/><circle cx="56" cy="10" r="3.5"/></svg><b>${r}</b></div>`;
+  function cardFace(r,s){
+    if(r>10)return court(ranks[r-1]);
+    if(r===1)return `<div class="ps-ace">${suitMark(s)}</div>`;
+    const pts=[];
+    const pairAt=y=>pts.push([29,y],[71,y]);
+    switch(r){
+      case 2:case 3:pts.push([50,21],[50,79]);if(r===3)pts.push([50,50]);break;
+      case 4:case 5:[22,78].forEach(pairAt);if(r===5)pts.push([50,50]);break;
+      case 6:case 7:case 8:[19,50,81].forEach(pairAt);if(r>=7)pts.push([50,34.5]);if(r===8)pts.push([50,65.5]);break;
+      case 9:case 10:[15,38,62,85].forEach(pairAt);if(r===9)pts.push([50,50]);else pts.push([50,26],[50,74]);break;
+    }
+    return `<div class="ps-pips ${r>8?'dense':''}">${pts.map(([x,y])=>suitMark(s,`left:${x}%;top:${y}%;rotate:${y>50?180:0}deg`)).join('')}</div>`;
+  }
+  function playingCard(value,index,n){
+    const j=index-(n-1)/2,tilt=j*Math.min(9,20/n);
+    const style=`--dx:${j*Math.min(.85,2.35/Math.max(1,n-1))};--tilt:${tilt}deg;--rise:${Math.min(3.2,j*j*1.1)}%;--order:${index}`;
+    if(value<0)return `<div class="ps-playing-card ps-back" style="${style}" role="img" aria-label="?"><span>${symbol('star')}</span></div>`;
+    const s=Math.floor(value/13),r=value%13,corner=`<b class="ps-index">${ranks[r]}${suitMark(s)}</b>`;
+    return `<div class="ps-playing-card ${s===1||s===2?'is-red':''}" data-rank="${ranks[r]}" data-card="${value}" style="${style}" role="img" aria-label="${cardText(value)}">${corner}${cardFace(r+1,s)}${corner}</div>`;
+  }
+  const rowOf=(values,owner)=>`<div class="ps-hand ${owner}" data-size="${values.length}">${values.map((v,i)=>playingCard(v,i,values.length)).join('')}</div>`;
+  function twenty(){
+    const reveal=g.phase==='reveal',dealer=reveal?g.dealer:[g.dealer[0],-1];
+    const hand=g.hands[g.me],value=Bay.handValue(hand),ds=Bay.handValue(g.dealer);
+    const others=range(g.score.length).filter(i=>i!==g.me);
+    const result=g.result[g.me];
+    const resultLine=reveal?`<strong class="ps-verdict outcome-${result}">${term(result)} · +${Bay.points[result]}</strong>`:'';
+    const buttons=reveal?(g.winners?'':(mine()?`<button type="button" class="ps-choice ps-gold" data-cmd="deal">${term('deal')} ${symbol('arrow')}</button>`:`<span class="ps-host-next">${term('host')}</span>`)):
+      `<button type="button" class="ps-choice ps-gold" data-cmd="hit" ${attrs(term('hit'),mine())}>${symbol('plus')}${term('hit')}</button>
+        <button type="button" class="ps-choice ps-green" data-cmd="stand" ${attrs(term('stand'),mine())}>${symbol('stand')}${term('stand')}</button>`;
+    const guests=others.map(i=>seat(i,`<span class="ps-minivalue">${Bay.handValue(g.hands[i])}${g.done[i]&&!reveal?symbol('check'):''}</span>`)).join('');
+    return `<div class="ps-table ${others.length?'group-table':''}">
+        <div class="ps-dealer" role="img" aria-label="${term('dealer')}"></div>
+        <strong class="ps-sum bank ${ds>21?'bust':''}">${ds}${reveal?'':' + ?'}</strong>
+        ${rowOf(dealer,'dealer-cards')}
+        <div class="ps-guests">${guests}</div>
+        ${rowOf(hand,'my-cards')}
+        <strong class="ps-sum player ${value>21?'bust':''}">${value}</strong>
+        <div class="ps-local">${seat(g.me)}${resultLine}</div>
+        <div class="ps-hand-actions">${buttons}</div>
+        <div role="img" aria-label="${roundLabel()}" class="ps-hands-played">${range(5).map(i=>`<i class="${i+1===g.round?'current':i+1<g.round?'past':''}"></i>`).join('')}</div>
+      </div>`;
+  }
+function animateTurn(){
+    const find=s=>root.querySelector(s);
+    if(!last||!Element.prototype.animate)return;
+    const dice=find('.ps-cube');
+    const rolling=kind==='flight'?g.last[1]<0:last.phase==='roll';
+    if(dice&&rolling&&g.die){
+      const [x,y]=diceAngles[g.die];
+      dice.classList.add('rolling');
+      const spin=dice.animate([
+        {transform:'rotateX(-180deg) rotateY(-135deg)'},
+        {transform:`translateY(-20%) rotateX(${x-85}deg) rotateY(${y+155}deg)`,offset:.46},
+        {transform:`translateY(3%) rotateX(${x+6}deg) rotateY(${y-8}deg)`,offset:.88},
+        {transform:`rotateX(${x}deg) rotateY(${y}deg)`}
+      ],{duration:410,easing:'cubic-bezier(.2,.65,.29,1)'});
+      spin.onfinish=spin.oncancel=()=>dice.classList.remove('rolling');
+    }
+    if(kind==='twenty'){
+      for(const [select,hand,before] of [['.dealer-cards',g.dealer,last.dealer],['.my-cards',g.hands[g.me],last.hands[g.me]]]){
+        const dealt=g.round!==last.round?0:before.length;
+        const cards=root.querySelectorAll(select+' .ps-playing-card');
+        for(let idx=dealt;idx<hand.length;idx++){
+          const card=cards[idx];if(!card)continue;
+          const reveal=select==='.dealer-cards'&&idx===1&&dealt===1;
+          card.animate(reveal?[{transform:'perspective(580px) rotateY(100deg)'},{transform:'none'}]:
+            [{transform:'translate(115%, -50%) rotate(16deg)',opacity:0},{transform:'none',opacity:1}],
+            {duration:300,delay:(idx-dealt)*85,fill:'backwards',easing:'cubic-bezier(.15,.83,.29,1)'});
+        }
+      }
+    }
+    if(kind!=='flight'||!g.last.length||rolling)return;
+    const [i,j,from,to,hits,d]=g.last,board=find('.ps-air');
+    if(j<0)return;
+    const course=route(i,j,from,d);
+    const target=course.at(-1),w=board.offsetWidth,h=board.offsetHeight;
+    const duration=Math.min(710,Math.max(350,course.length*100));
+    const ghost=document.createElement('span');
+    ghost.className='ps-plane ps-ghost';
+    ghost.dataset.color=token(i);
+    ghost.style.cssText=at(target);
+    ghost.innerHTML='<i class="ps-jet"></i>';
+    board.append(ghost);
+    const keys=[];
+    for(let n=0;n<course.length;n++){
+      const [x,y]=course[n],dx=(x-target[0])*w,dy=(y-target[1])*h;
+      const next=course[n+1];
+      keys.push({transform:`translate(${dx}px,${dy}px) scale(1)`});
+      if(next){
+        const jump=Math.hypot(x-next[0],y-next[1])>.14;
+        const lift=(jump?.105:.018)*w;
+        keys.push({transform:`translate(${dx+(next[0]-x)*w/2}px,${dy+(next[1]-y)*h/2-lift}px) scale(${jump?1.26:1.12})`});
+      }
+    }
+    const original=find(`.ps-plane[data-player="${i}"][data-plane="${j}"]`);
+    if(original&&!original.querySelector('b'))original.animate([{opacity:0},{opacity:0}],{duration});
+    const fly=ghost.animate(keys,{duration,easing:'cubic-bezier(.3,.14,.35,.97)'});
+    fly.onfinish=()=>{
+      if(!ghost.isConnected)return;
+      if(to===57){
+        ghost.animate([{scale:1,opacity:1},{scale:1.3,opacity:0}],{duration:210,fill:'forwards'}).onfinish=()=>ghost.remove();
+      }else ghost.remove();
+    };
+    if(hits){
+      g.planes.forEach((list,id)=>list.forEach((p,num)=>{
+        if(id===i||p>=0||last.planes[id][num]<0)return;
+        const parked=find(`[data-player="${id}"][data-plane="${num}"]`);
+        const [x,y]=airXY(id,num,p);
+        parked?.animate([{transform:`translate(${(target[0]-x)*w}px,${(target[1]-y)*h}px) scale(.58)`},{transform:'none'}],
+         {duration:255,delay:duration*.78,easing:'ease-out',fill:'backwards'});
+      }));
+    }
+  }
+// An authoritative room snapshot is already committed when we begin animating.
+  // The old scene stays on the table until the pawn arrives. Cancelling cannot settle a move twice.
+  let journey=null;
+  const fx=effect=>document.dispatchEvent(new CustomEvent('port-effect',{detail:effect}));
+  function cancelVoyage(){
+    const run=journey;
+    if(!run)return;
+    journey=null;
+    for(const t of run.timers)clearTimeout(t);
+    for(const a of run.effects)a.cancel();
+    run.gate?.remove();
+    run.scene.inert=false;
+  }
+  function finishVoyage(skip=true){
+    if(!journey)return;
+    const wasKeyboard=document.activeElement===journey.gate;
+    cancelVoyage();render(!skip);
+    if(wasKeyboard){
+      const next=root.querySelector('.nz-ok:enabled,.ps-purchase:enabled,.ps-die:enabled,.ps-plot.is-target,.ps-seat.is-target,.ps-replay button:enabled');
+      next?.focus({preventScroll:true});
+    }
+  }
+  function locallyAnimate(el,frames,options){
+    if(!el?.animate)return;
+    const a=el.animate(frames,options);
+    if(journey)journey.effects.push(a);
+    return a;
+  }
+  const beat=(el,delay=0)=>locallyAnimate(el,[
+    {filter:'brightness(1)'},{filter:'brightness(1.65)',offset:.32},{filter:'brightness(1)'}
+  ],{duration:375,delay});
+  function introduce(){
+    if(noMotion()||g.last>=0)return;
+    const q=s=>root.querySelector(s);
+    const players=root.querySelectorAll('.ps-pawn');
+    players.forEach((el,i)=>locallyAnimate(el,[
+      {opacity:0,transform:'translateY(-220%)'},{opacity:1,transform:'translateY(0)',offset:.58},
+      {transform:'translateY(-36%)',offset:.78},{transform:'translateY(0)'}
+    ],{duration:390,delay:i*62,fill:'backwards',easing:'ease-in'}));
+    for(let i=0;i<5;i++)beat(q(`[data-plot="${i}"]`),260+95*i);
+  }
+  function startVoyage(){
+    if(noMotion()||!Element.prototype.animate||document.hidden||!active()?.matches('.scene-harbor')||panel().open)return false;
+    const move=last.phase==='roll',s=g.story;
+    const ferry=last.phase==='event'&&s?.kind==='ferry'&&s.resolved;
+    const project=last.phase==='event'&&s?.resolved&&Bay.landEvents.includes(s.kind);
+    if(!move&&!ferry&&!project)return false;
+    const actor=g.last,stage=active(),scene=stage.querySelector('.ps-scene');
+    const board=stage.querySelector('.ps-city'),pawn=board.querySelector(`[data-marker="${actor}"]`);
+    if(!scene||!board||!pawn||!board.offsetWidth)return false;
+    const gate=document.createElement('button');gate.type='button';gate.className='nz-fast';
+    gate.dataset.cmd='fastJourney';gate.setAttribute('aria-label',nzTerm('fast'));gate.innerHTML=glyph('fast');
+    stage.append(gate);
+    const keyboard=!!root.querySelector(':focus-visible');
+    scene.inert=true;
+    if(keyboard)gate.focus({preventScroll:true});
+    const run=journey={timers:[],effects:[],scene,gate};
+    const later=(ms,fn)=>run.timers.push(setTimeout(()=>{if(journey===run&&stage.isConnected)fn()},ms));
+    const tile=i=>board.querySelector(`.ps-plot[data-plot="${i}"]`);
+    const seats=i=>scene.querySelector(`[data-seat="${i}"]`);
+    const node=(parent,cls,markup)=>{
+      const el=document.createElement('span');el.className=cls;el.setAttribute('aria-hidden','true');el.innerHTML=markup;parent.append(el);return el;
+    };
+    stage.classList.add('sailing');
+    stage.dataset.motion=project?'works':ferry?'ferry':'roll';
+    const sr=stage.getBoundingClientRect(),br=board.getBoundingClientRect();
+    const center=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2-sr.left,r.top+r.height/2-sr.top]};
+    const point=i=>{const p=harXY(i);return [br.left-sr.left+p[0]*br.width,br.top-sr.top+p[1]*br.height]};
+    const place=(el,[x,y])=>{el.style.left=x+'px';el.style.top=y+'px';return el};
+    const animate=(e,k,o)=>locallyAnimate(e,k,{fill:'both',...o});
+    function particles(from,to,html,count,delay,duration){
+      const dx=to[0]-from[0],dy=to[1]-from[1];
+      for(let i=0;i<count;i++){
+        const spark=place(node(stage,'nz-spark',html),from);
+        const curve=(i%2?-1:1)*(15+i*4);
+        animate(spark,range(19).map(n=>{
+          const t=n/18,u=4*t*(1-t);
+          return {opacity:Math.min(1,5*u),transform:`translate(${t*dx+u*curve}px,${t*dy-u*Math.min(110,sr.height*.15)}px) rotate(${360*t}deg) scale(${.6+u*.55})`};
+        }),{duration,delay:delay+42*i,easing:'ease-in-out'});
+      }
+    }
+    function ring(x,delay,cls=''){
+      const pulse=place(node(stage,'nz-step '+cls,''),point(x));
+      pulse.style.width=(br.width*.095)+'px';
+      pulse.style.setProperty('--seat',tone(actor));
+      animate(pulse,[{opacity:0,scale:.45},{opacity:1,scale:.75,offset:.22},{opacity:0,scale:1.35}],{duration:335,delay});
+    }
+    function award(time){
+      if(!g.award)return;
+      const start=point(0),end=center(seats(actor).querySelector('.ps-portrait'));
+      const badge=node(stage,'nz-prize',eventIcon('prize')+money(g.award.cash,1));
+      place(badge,point(3).map((n,i)=>i?n-br.height*.29:n));
+      beat(tile(0),time);
+      animate(badge,[{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)',offset:.2},{opacity:1,offset:.83},{opacity:0,transform:'translateY(-20px)'}],{delay:time,duration:1020});
+      particles(start,end,coin,7,time+25,435);
+      later(time+130,()=>fx('pass'));
+      later(time+510,()=>{
+        const amount=seats(actor).querySelector('.ps-funds .nz-money');
+        if(amount)amount.outerHTML=money(last.coins[actor]+g.award.cash);
+        beat(seats(actor));fx('won');
+      });
+    }
+    if(project){
+      const x=s.target,land=tile(x),dest=point(x);
+      const source=scene.querySelector('.nz-project .nz-story-art')||scene.querySelector('.nz-event')||land;
+      const picture=place(node(stage,'nz-dispatch',eventIcon(s.kind)),center(source));
+      const [a,b]=center(source),dx=dest[0]-a,dy=dest[1]-b;
+      const frames=range(17).map(n=>{
+        const t=n/16,u=4*t*(1-t);
+        return {opacity:1,transform:`translate(${dx*t}px,${dy*t-u*sr.height*.12}px) scale(${1+u*.15-t*.33})`};
+      });
+      animate(picture,frames,{duration:410,easing:'ease-in'});
+      later(390,()=>{
+        fx(harmful(s.kind)?'boom':'block');
+        const demo=s.kind==='demolish',fall=harmful(s.kind);
+        if(demo||s.kind==='lower'){
+          animate(land.querySelector('.nz-base'),[{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px -1px'},{translate:'-2px 1px'},{translate:'0 0'}],{duration:290});
+        }
+        const effect=demo?'ruin':s.kind==='annex'?'wing':fall?'drop':'rise';
+        const marker=place(node(stage,'nz-work-signal '+(fall?'minus':''),glyph(effect)),dest);
+        animate(marker,[{opacity:0,transform:`translateY(${fall?-25:20}px)`},{opacity:1,offset:.3},{opacity:0,transform:`translateY(${fall?45:-54}px)`}],{duration:475});
+        for(let i=0;i<10;i++){
+          const piece=place(node(stage,'nz-debris '+(fall?'brick':''),fall?'':glyph('star')),dest);
+          const offset=Math.PI*2*i/10;
+          animate(piece,range(15).map(n=>{
+            const t=n/14,r=br.width*(.045+.021*(i%3)),x=Math.cos(offset)*r*t*1.6,
+              y=Math.sin(offset)*r*t-(fall?1.9:1)*br.width*.06*4*t*(1-t)+(fall?br.width*.06*t*t:0);
+            return {opacity:1-t*t,transform:`translate(${x}px,${y}px) rotate(${i*60*t}deg)`};
+          }),{duration:405,delay:i*6});
+        }
+      });
+      later(920,()=>finishVoyage(false));
+      return true;
+    }
+
+    // A real board pawn is temporarily raised above the board. Its shadow always stays on the surface.
+    const from=last.pos[actor],to=g.pos[actor],count=move?g.die:1;
+    const start=center(pawn),end=point(to),occupants=g.pos.map((p,i)=>p===to&&!g.out[i]?i:-1).filter(i=>i>=0);
+    const [offsetX,offsetY]=offsetAt(occupants.length,Math.max(0,occupants.indexOf(actor)));
+    end[0]+=offsetX*tile(to).offsetWidth/100;end[1]+=offsetY*tile(to).offsetHeight/100;
+    const pawnW=pawn.offsetWidth;
+    pawn.style.visibility='hidden';
+    const runner=place(node(stage,'nz-runner',ferry?eventIcon('boat'):'<span class="ps-pawn"><i></i></span>'),start);
+    runner.style.setProperty('--seat',tone(actor));runner.style.width=(ferry?br.width*.19:pawnW)+'px';
+    const shadow=place(node(stage,'nz-ground',''),start);
+    shadow.style.width=(ferry?br.width*.14:pawnW)+'px';
+    const delay=ferry?70:500,hop=ferry?940:174,duration=hop*count;
+    if(move){
+      const dice=node(board,'nz-roll-air',die(false,g.die,'ps-roll-result'));
+      const cube=dice.querySelector('.ps-cube'),[x,y]=diceAngles[g.die];
+      const localDie=scene.querySelector('.ps-port-actions .ps-die');
+      if(localDie)animate(localDie,[{opacity:1},{opacity:0}],{duration:90});
+      cube.classList.add('rolling');
+      const spin=animate(cube,[
+        {transform:'translateY(-22%) rotateX(-290deg) rotateY(-170deg)'},
+        {transform:`translateY(-52%) rotateX(${x-120}deg) rotateY(${y+125}deg)`,offset:.4},
+        {transform:`translateY(8%) rotateX(${x+12}deg) rotateY(${y-8}deg)`,offset:.78},
+        {transform:`rotateX(${x}deg) rotateY(${y}deg)`}
+      ],{duration:394,easing:'cubic-bezier(.25,.75,.34,1)'});
+      spin.onfinish=()=>{spin.cancel();cube.classList.remove('rolling')};
+      animate(dice,[{opacity:0,scale:.85},{opacity:1,scale:1,offset:.14},{opacity:1,scale:1,offset:.8},{opacity:0,scale:.88}],{duration:850});
+      later(366,()=>fx('block'));
+    }
+    const keys=[],shade=[];
+    for(let i=0;i<count;i++){
+      const a=i?point((from+i)%24):start,b=i===count-1?end:point((from+i+1)%24);
+      const id=(from+i+1)%24;
+      if(!ferry){
+        const beacon=place(node(stage,'nz-beacon',''),point(id));
+        beacon.style.width=br.width*.022+'px';
+        animate(beacon,[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.88},{opacity:0}],{delay:330+30*i,duration:delay+hop*(i+1)-330-30*i});
+      }
+      const arrival=delay+hop*(i+1);
+      ring(id,arrival-50,i===count-1?'final':'');
+      beat(tile(id),arrival-16);later(arrival-14,()=>fx('tick'));
+      if(id===0)award(arrival);
+      const resolution=ferry?44:12;
+      for(let j=i?1:0;j<=resolution;j++){
+        const t=j/resolution,arc=4*t*(1-t),offset=(i+t)/count;
+        const bend=ferry?br.width*.31:0;
+        const dx=a[0]-start[0]+(b[0]-a[0])*t-Math.sign(a[0]+b[0]-2*point(3)[0])*arc*bend*.45;
+        const dy=a[1]-start[1]+(b[1]-a[1])*t;
+        const lift=ferry?arc*br.height*.21:arc*br.width*.059;
+        const roll=ferry?Math.sin(t*4*Math.PI)*6:Math.sign(b[0]-a[0])*arc*10;
+        keys.push({offset,transform:`translate3d(${dx}px,${dy-lift}px,0) rotate(${roll}deg)`});
+        shade.push({offset,opacity:ferry?.24:.48-arc*.3,transform:`translate(${dx}px,${dy+(ferry?-lift+br.width*.08:pawnW*.61)}px) scale(${1-arc*.38})`});
+        if(ferry&&j%3===0){
+          const foam=place(node(stage,'nz-foam',''),[start[0]+dx,start[1]+dy-lift+br.width*.04]);
+          animate(foam,[{opacity:0,scale:.4},{opacity:.95,offset:.26},{opacity:0,scale:1.8}],{duration:360,delay:delay+t*duration});
+        }
+      }
+    }
+    animate(runner,keys,{duration,delay,easing:'linear'});
+    animate(shadow,shade,{duration,delay,easing:'linear'});
+    const bonusEnd=g.award?delay+hop*(ferry?1:24-from)+1050:0;
+    later(Math.max(delay+duration+110,bonusEnd),()=>finishVoyage(false));
+    return true;
+  }
+  function showLanding(){
+    const stage=active();
+    if(!stage)return;
+    if(last.phase==='roll'){
+      const event=stage.querySelector('.nz-event');
+      if(event){
+        const tile=stage.querySelector(`[data-plot="${g.pos[g.last]}"]`);
+        beat(tile);
+        const a=tile.getBoundingClientRect(),b=event.getBoundingClientRect();
+        event.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(.22)`,opacity:0},
+          {transform:'translate(0,0) scale(1)',opacity:1}],{duration:370,easing:'cubic-bezier(.1,.7,.22,1)'});
+      }
+    }
+    if(g.award&&(last.phase==='roll'||g.award.reason==='ferry')){
+      const win=stage.querySelector(`[data-seat="${g.award.actor}"] .ps-funds`);beat(win);
+    }
+    if(last.phase==='event'&&Bay.landEvents.includes(g.story?.kind)){
+      const t=stage.querySelector(`[data-plot="${g.story.target}"]`);beat(t);
+    }
+  }
+  window.addEventListener('resize',()=>{if(journey)finishVoyage()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&journey)finishVoyage()});
+  function render(changed=false){
+    const focus=document.activeElement,wasKey=focus?.matches('#app :focus-visible')&&focus.dataset;
+    const content=kind==='flight'?flight():kind==='harbor'?harbor():twenty();
+    const status=g.winners?term('done'):g.phase==='reveal'?term('deal'):mine()?term('turn'):name(g.turn)+' · '+term('wait');
+    root.innerHTML=`<section class="desk playSet scene-${kind} ${g.winners?'bbDone':''}" aria-label="${escape(local(kind))}" data-phase="${g.phase}" data-turn="${g.turn}" data-self="${g.me}">
+        <div class="ps-visually-hidden" role="status" aria-label="${escape(roundLabel()+' · '+status)}">${kind==='harbor'?'':roundLabel()+' · '+escape(status)+(g.die?' · '+g.die:'')}</div>
+        <div class="ps-scene" ${g.winners&&!hideResults?'inert':''}>${content}</div>
+        ${g.winners?summary():''}
+      </section>`;
+    if(!panel().open&&wasKey){
+      const controls=[...root.querySelectorAll('button:not(:disabled)')].filter(b=>!b.closest('[inert]'));
+      const next=controls.find(b=>b.dataset.cmd===wasKey.cmd&&b.dataset.plane===wasKey.plane&&b.dataset.plot===wasKey.plot&&b.dataset.seat===wasKey.seat&&b.dataset.act===wasKey.act)||
+        root.querySelector('.ps-summary [data-act=start],.ps-summary [data-act=ready],.ps-destination,.ps-return-results')||
+        controls.find(b=>b.dataset.cmd&&!['look','review'].includes(b.dataset.cmd));
+      next?.focus({preventScroll:true});
+    }
+    if(changed&&kind==='harbor'&&last.phase==='roll'&&g.phase!=='roll'&&noMotion()){
+      for(const button of root.querySelectorAll('.ps-port-actions .ps-choice,.nz-event button')){
+        button.inert=true;setTimeout(()=>button.inert=false,210);
+      }
+    }
+    if(changed&&!noMotion()){
+      if(kind==='harbor'){nzMotion();showLanding()}else animateTurn();
+    }
+  }
+  function mount(v,k,link,panelMarkup,perform,action){
+    cancelVoyage();
+    const same=!!g&&kind===k&&session===link&&g.epoch===v.table.epoch;
+    const changed=same&&v.event.id!==view.event.id;
+    if(!same||changed){selected=inspect=-1;hideResults=false}
+    last=changed?g:null;
+    view=v;kind=k;session=link;ready=panelMarkup;send=perform;act=action;
+    // The host engine mutates arrays in place. Snapshot before animating between consecutive turns.
+    g=JSON.parse(JSON.stringify(v.table));
+    if(changed&&kind==='harbor'&&startVoyage())return;
+    render(changed);
+    if(!same&&kind==='harbor'&&!g.winners)introduce();
+  }
+  function handle(cmd,b){
+    if(!b.isConnected||!g||panel().open)return;
+    if(cmd==='fastJourney'){finishVoyage();return}
+    if(journey)return;
+    if(cmd==='review'&&g.winners){hideResults=!hideResults;render();return}
+    if(kind==='harbor'&&cmd==='targetPlot'&&mine()&&landChoice()){
+      const n=Number(b.dataset.picked);
+      if(targets().includes(n)){selected=selected===n?-1:n;render()}
+      return;
+    }
+    if(kind==='harbor'&&cmd==='undoPlot'&&landChoice()){selected=-1;render();return}
+    if(cmd==='story'&&kind==='harbor'&&g.phase==='event'&&mine()){
+      const t=b.dataset.picked;
+      if(landChoice()&&(selected<0||selected!==Number(t)))return;
+      if(t===undefined)send('story');
+      else if(Bay.optionsFor(g,g.me,g.story.kind).includes(+t))send('story',{target:+t});
+      return;
+    }
+    if(cmd==='look'&&kind==='harbor'){inspect=+b.dataset.plot===inspect?-1:+b.dataset.plot;render();return}
+    if(!mine())return;
+    if(kind==='flight'&&cmd==='airChoice')return movePlane(b);
+    const legal=kind==='twenty'?(g.phase==='reveal'?['deal']:['hit','stand']):
+      g.phase==='roll'?['roll']:kind==='harbor'&&['buy','build'].includes(g.phase)?[g.phase,'decline']:[];
+    if(legal.includes(cmd))send(cmd);
+  }
+  function release(){
+    cancelVoyage();
+    view=g=last=session=send=ready=act=kind=null;selected=inspect=-1;hideResults=false;
+  }
+  return {has,mount,handle,release,menu,term,symbol,confirmLeave:modal=>seaMenu(modal,'leave'),guide:modal=>seaMenu(modal,'guide')};
+})();
 const BayUI=(()=>{
  const C=['#ff706d','#52b9ff','#ffd15a','#37ce9d','#bc91ff','#f687d8'];
- const word=BayCopy.word,street=BayCopy.street,range=Bay.range;
+ const word=BayCopy.word,range=Bay.range;
  const icon=(content,vb='0 0 24 24')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">${content}</svg>`;
  const pics={
    hand:icon('<path d="M4 7h16v14H4zM17 7V4H7v3M8 12h8M8 16h5"/>'),
@@ -5282,67 +7256,18 @@ const BayUI=(()=>{
  let v,g,k,link,send,ready,act,jump=-1,recommended=-1,expanded=false,focusPos=null;
  const name=i=>i===g.me?word('you'):link.solo?word('cpu')+' '+i:'P'+(v.people[i]?.id+1);
  const mine=()=>g.turn===g.me&&!g.winners;
- const team=i=>k==='flight'?Bay.airSeat(v.people.length,i):i;
+ const team=i=>i;
  const color=i=>C[team(i)];
  const player=i=>`<b style="color:${color(i)}">${name(i)}</b>`;
  const escape=Locale.escape;
  function seats(){
   return `<div class="bbSeats" data-size="${v.people.length}">${v.people.map((p,i)=>{
-   const pts=k==='harbor'?g.out[i]?word('broke'):g.coins[i]:k==='star'?g.score[i]+'/10':k==='flight'?g.score[i]+'/4':g.score[i]+' '+(Locale.code.startsWith('zh')?'分':'pt');
-   const show=k==='twenty'&&i!==g.me;
+   const pts=g.score[i]+'/10';
    return `<div class="bbSeat ${g.turn===i&&!g.winners?'now':''} ${g.winners?.includes(i)?'champ':''}" style="--token:${color(i)}">
     <b class="bbDot">${v.people[i].id+1}</b><div><strong>${name(i)}</strong><span>${pts}</span></div>
-    ${k==='harbor'?`<small>${word('estate')} ${g.total[i]}</small>`:''}
-    ${show?`<small>${g.hands[i].map(num=>cardRank(num)).join(' ')} · ${Bay.handValue(g.hands[i])}</small>`:''}
-    ${k==='twenty'&&g.result.length?`<small>+${Bay.points[g.result[i]]}</small>`:''}</div>`
+</div>`
   }).join('')}</div>`
  }
- const cityArt=`<svg viewBox="0 0 270 190" width="270" height="190" aria-hidden="true" class="bbSky">
- <defs><linearGradient id="bbSea" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#42bcf2"/><stop offset=".55" stop-color="#c8fff3"/><stop offset=".56" stop-color="#3ddccb"/><stop offset="1" stop-color="#1481bf"/></linearGradient></defs>
- <rect width="270" height="190" fill="url(#bbSea)"/><circle cx="182" cy="54" r="33" fill="#ffe891"/>
- <g fill="white" opacity=".85"><path d="M0 64q6-14 15-8a14 14 0 0 1 28-2q10-3 16 10M176 62q5-10 17-6 7-14 19-2 10-6 18 8M67 30q8-13 16-8 8-8 16 2 9-1 11 6"/></g>
- <path d="M-10 113 38 78l32 16 45-21 55 30 65-28 48 12v27" fill="#66a4be"/>
- <g stroke="#225b8a" stroke-width="2" stroke-linejoin="round">
- <path fill="#72b8ce" d="M65 104V61h23v43M133 110V49h19v64M218 109V57h28v51"/>
- <path fill="#fdb95e" d="M0 108V78h27v28M45 111V51h26v60M143 112V70h27v39M202 106V72h20v38M237 110V90h38v18"/>
- <path fill="#fcf1c5" d="M23 113V70h27v42M80 111V81h31v32M119 110V75h21v36M177 106V62h20v49"/>
- <path fill="#fef6d8" d="M107 109l4-52-8-5 1-4h7l3-32 3 32h7l1 4-8 5 4 52Z"/>
- <path d="M18 77 37 60 55 76ZM43 53 58 39 74 53ZM165 69 187 52 207 69ZM199 76 213 66 226 76Z" fill="#f47755"/>
- <path stroke="#4684ab" stroke-width="4" stroke-dasharray="4 5" d="M30 81v26m10-26v26M53 59v49m9-49v49M89 85v25M128 81v28M151 77v25M186 76v30m24-26v30M229 62v42"/>
- </g><path d="M0 109Q22 87 46 103Q63 93 79 108Q104 100 115 111Q150 88 185 107Q210 88 233 106Q255 88 269 104v11H0Z" fill="#389d7e"/>
- <g stroke="#b6fff8" stroke-width="2.5" stroke-linecap="round"><path d="M21 121h42m28 0h32m32 4h28m26-4h28M7 137h24m35 5h18m-69 13h52M208 149h44m-17 15h29M49 177h25M92 151h43"/></g>
- <g transform="translate(179 83)"><path fill="white" d="M23 8v47H0Zm4 14v33h18z"/><path fill="#fa8058" d="M2 59h46l-7 9H11z"/></g></svg>`;
- const districtColors=['#fc7f73','#ffb13d','#42c3ed','#44cc98','#d886f3','#91a5f8','#f581b4','#63d0bd'];
- const cityXY=x=>x<6?[6-x,6]:x<12?[0,12-x]:x<18?[x-12,0]:[6,x-18];
- function cityBoard(){
-  let card='';
-  for(let x=0;x<24;x++){
-    const [col,row]=cityXY(x),owner=g.own[x],has=owner!==-1,d=Bay.district(x),isLot=Bay.plot(x);
-    const mark=!isLot?(x===0?pics.arrow:x%6===0?pics.harbor:pics.star):has?pics.building:'';
-    const value=isLot?has?Bay.rent(g.own,g.level,x):Bay.price(x):'';
-    const shade=isLot?districtColors[d]:x%6?'#ffe57e':'#94e6f5';
-    const label=street(x)+(isLot?' · '+(has?name(owner)+' · '+word('fee'):word('buy'))+' '+value:'');
-    const players=g.pos.flatMap((loc,i)=>loc===x&&!g.out[i]?[i]:[]);
-    card+=`<div class="bbPlot ${has?'owned':''} ${!isLot?'special':''} ${g.last>=0&&g.pos[g.last]===x?'lit':''}" style="grid-column:${col+1};grid-row:${row+1};--stripe:${shade};--owner:${has?color(owner):shade}" title="${escape(label)}" aria-label="${escape(label)}">
-     <span>${street(x)}</span><strong>${mark}${value}</strong>${has?`<b style="background:${color(owner)}">${owner+1}${'•'.repeat(g.level[x])}</b>`:''}
-     <div class="bbPins">${players.map(i=>`<i data-marker="${i}" style="background:${color(i)}">${i+1}</i>`).join('')}</div></div>`
-  }
-  return `<div class="bbCity">${card}<div class="bbBay">${cityArt}<div class="bbSeaLabel">${word('round')} ${g.round} / 12</div>${g.die?die(g.die):'<span class="bbDie bbStart">'+pics.harbor+'</span>'}<div class="bbStop">${g.last<0?street(0):street(g.pos[g.last])+' · '+g.die}</div></div></div>`
- }
- function logRow([what,who,a,b]){
-   const line=what==='rent'?player(who)+' → '+player(a)+' · '+word('fee')+' '+b:
-   ['pass','grant','pier','lucky','cost'].includes(what)?word(what)+' '+(what==='cost'?'−':'+')+a:
-   ['sale','bought','built','plot','home','dear','skip','stay'].includes(what)?word(what)+' · '+street(a)+(b?' '+b:''):word(what);
-   return `<div>${what==='rent'?'':player(who)+' · '}${line}</div>`
- }
- function cityActions(){
-  const x=g.pos[g.turn],fee=g.phase==='buy'?Bay.price(x):Bay.upgrades(x);
-  const decisions=mine()?(g.phase==='roll'?button('roll',die(0)+word('roll'),'main'):button(g.phase,pics.building+word(g.phase)+' '+fee,'main')+button('decline',word('decline'))):'';
-  const profit=g.phase==='buy'?Bay.price(x)/4*(g.own[x+(x%3===1?1:-1)]===g.turn?2:1):g.phase==='build'?Math.round(Bay.rent(g.own,g.level,x)*(g.level[x]+2)/(g.level[x]+1)):0;
-  return `<div class="bbPrompt">${g.phase==='roll'?word('wallet')+' '+g.coins[g.me]+'　·　'+word('estate')+' '+g.total[g.me]:street(x)+' · '+word('fee')+' '+profit}</div><div class="bbBtns">${decisions}</div>
-    <div class="bbLog">${g.log.slice(0,3).map(logRow).join('')}</div>`;
- }
-
 const xy=i=>[200+Bay.holes[i].x*29.1,220+Bay.holes[i].y*29.1];
  function starBoard(){
   const dest=jump>=0?Bay.destinations(g.board,jump):new Map(),players=g.seats;
@@ -5370,100 +7295,12 @@ const xy=i=>[200+Bay.holes[i].x*29.1,220+Bay.holes[i].y*29.1];
   const prompt=mine()?(jump<0?word('choose'):word('land')):(g.path.length>2?word('hops')+' × '+(g.path.length-1):word('target')+' · '+g.score[g.me]+'/10');
   return `<div class="bbPrompt">${prompt}</div><div class="bbBtns">${button('hintStar',pics.hint+word('hint'),'main',mine()?'':'disabled')}${button('zoomStar',pics.zoom+word(expanded?'fit':'zoom'))}</div>`
  }
- const relativePoint=(n,i,p,j)=>p<0?Bay.hangar[Bay.airSeat(n,i)][j]:p<52?Bay.pathFlight[Bay.square(n,i,p)]:Bay.laneFlight[Bay.airSeat(n,i)][p-52];
- function flightBoard(){
-  const n=g.planes.length;
-  let html='<div class="bbAir">';
-  const coord=([x,y])=>'left:'+((x+.5)/15*100)+'%;top:'+((y+.5)/15*100)+'%';
-  for(let j=0;j<4;j++){
-   const pos=[[0,0],[9,0],[9,9],[0,9]][j];
-   const disabled=!range(n).some(i=>Bay.airSeat(n,i)===j);
-   html+=`<div class="bbHangar" style="left:${pos[0]*100/15}%;top:${pos[1]*100/15}%;--t:${C[j]};opacity:${disabled?.54:1}">${pics.plane}</div>`;
-   for(const point of Bay.hangar[j])html+=`<div class="bbRamp" style="${coord(point)}"></div>`;
-   for(const [idx,point] of Bay.laneFlight[j].entries())html+=`<div class="bbSquare runway" style="${coord(point)};--t:${C[j]};--rot:${j*90}deg">${idx===5?pics.star:pics.arrow}</div>`;
-  }
-  for(const [i,point] of Bay.pathFlight.entries()){
-   const c=i%4;
-   const original=(i-c*13+52)%52;
-   html+=`<div class="bbSquare ${original===20?'express':''}" style="${coord(point)};--t:${C[c]};--rot:${c*90}deg">${original===0?pics.arrow:original===20?'+12':original<=44?'+4':''}</div>`;
-  }
-  html+=`<div class="bbTower">${g.die?die(g.die):pics.plane}</div>`;
-  const grouped=new Map();
-  g.planes.forEach((fleet,i)=>fleet.forEach((pos,j)=>{
-    if(pos===57)return;
-    const point=relativePoint(n,i,pos,j),key=point.join();
-    if(!grouped.has(key))grouped.set(key,{point,planes:[]});
-    grouped.get(key).planes.push([i,j,pos]);
-  }));
-  for(const {point,planes} of grouped.values()){
-   const [i,j,pos]=planes[0],can=mine()&&g.phase==='fly'&&i===g.me&&Bay.flyEnd(pos,g.die)>=0;
-   const nameTag=name(i)+' · '+word('plane')+' '+(j+1)+' · '+(pos<0?word('base'):word('steps')+' '+(57-pos));
-   html+=`<button type="button" data-cmd="airChoice" data-plane="${j}" class="bbAircraft ${can?'available':''}" style="${coord(point)};--t:${color(i)};--rot:${(team(i)*90+45)}deg" aria-label="${escape(nameTag)}" ${can?'':'disabled'}>${pics.plane}<span>${planes.length>1?'×'+planes.length:j+1}</span></button>`
-  }
-  return html+'</div>';
- }
- function flightActions(){
-  const fleet=g.planes[g.me],choosing=g.phase==='fly'&&mine();
-  const [id,plane,from,to,kills,value]=g.last;
-  const line=plane===undefined?'':plane===-1?(kills===3?word('three'):word('miss')):plane===-2?word('pick'):to===57?word('finish'):from<0?word('launch'):word('fly')+' '+(to-from)+(kills?' · '+word('sent')+' × '+kills:'');
-  const message=mine()?(choosing?word('pick'):g.sixes?word('again'):fleet.every(q=>q<0||q===57)?word('six'):word('roll')):word('wait')+' '+name(g.turn);
-  const picks=fleet.map((pos,j)=>{
-    const dest=Bay.flyEnd(pos,g.die);
-    const txt=pos===57?word('finish'):pos<0?word(choosing&&dest===0?'launch':'base'):choosing&&dest===57?word('finish'):choosing?(dest-pos>=0?'+':'')+(dest-pos):word('steps')+' '+(57-pos);
-    return button('airChoice',`<strong>${pics.plane} ${j+1}</strong><small>${txt}</small>`,'jet','data-plane="'+j+'" '+(choosing&&dest>=0?'':'disabled'))
-  }).join('');
-  return `<div class="bbPrompt">${message}${g.die?' · '+g.die:''}</div><div class="bbFleet">${picks}</div>
-    ${!choosing?`<div class="bbBtns">${button('roll',die(0)+word('roll'),'main',mine()?'':'disabled')}</div>`:''}
-    <div class="bbLog">${plane===undefined?'':player(id)+' · '+value+' · '+line}</div>`
- }
-
-function facePips(num,suit){
-  const spots=[[],[],[1,19],[1,10,19],[0,2,18,20],[0,2,10,18,20],[0,2,9,11,18,20],[0,2,4,9,11,18,20],[0,2,4,9,11,16,18,20],[0,2,6,8,10,12,14,18,20],[0,2,4,6,8,12,14,16,18,20]];
-  const value=num%13+1;
-  if(value===1)return `<strong>${suit}</strong>`;
-  if(value>10)return `<div class="bbCourt">${icon('<path d="M3 6 7 10 12 3l5 7 4-4-2 11H5zM6 20h12" fill="currentColor"/>')}<span>${suit}</span></div>`;
-  return `<div class="bbSpots">${spots[value].map(p=>`<span style="grid-column:${1+p%3};grid-row:${1+Math.floor(p/3)};transform:rotate(${p>11?180:0}deg)">${suit}</span>`).join('')}</div>`
-}
-
-const suits=['♠','♥','♦','♣'];
- const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
- const cardRank=n=>ranks[n%13]+suits[Math.floor(n/13)];
- function renderCard(num,j,n){
-  const suit=Math.floor(num/13),s=suits[suit],rank=ranks[num%13];
-  const label=rank+s;
-  const rise=Math.abs(j-(n-1)/2);
-  const style='--tilt:'+((j-(n-1)/2)*Math.min(5,24/n))+'deg;--dy:'+Math.min(10,rise*rise*1.6)+'px;--j:'+j;
-  if(num<0)return `<div class="bbCard back" style="${style}" aria-hidden="true">${pics.star}</div>`;
-  return `<div class="bbCard ${suit===1||suit===2?'redCard':''}" style="${style}" role="img" aria-label="${label}">
-    <b>${rank}<small>${s}</small></b>${facePips(num,s)}<b>${rank}<small>${s}</small></b></div>`
- }
- function cardTable(){
-  const shown=g.phase==='reveal',dealer=shown?g.dealer:[g.dealer[0],-1],hand=g.hands[g.me];
-  const ds=Bay.handValue(g.dealer),ps=Bay.handValue(hand);
-  const handRow=ids=>`<div class="bbHand" style="--many:${ids.length};--space:${Math.min(.85,2.48/Math.max(1,ids.length-1))}">${ids.map((num,j)=>renderCard(num,j,ids.length)).join('')}</div>`;
-  return `<div class="bbFelt"><div class="bbHandTitle">${word('dealer')} <b>${shown?ds:ds+' + ?'}</b></div>
-   ${handRow(dealer)}<div class="bbTableMark"><i></i>${pics.star}<strong>21</strong>${pics.star}<i></i></div>
-   ${handRow(hand)}<div class="bbHandTitle">${word('yourHand')} <b class="${ps>21?'bad':''}">${ps}</b></div>
-   </div>`
- }
- function resultText(){
-  const result=g.result[g.me];
-  return result?word(result)+' · +'+Bay.points[result]:Bay.handValue(g.hands[g.me])>21?word('bust'):Bay.natural(g.hands[g.me])?word('natural'):word('soft')
- }
- function cardActions(){
-  const show=g.phase==='reveal';
-  return `<div class="bbPrompt">${resultText()}</div><div class="bbBtns">${show?(mine()?button('deal',word('deal')+pics.arrow,'main'):word('host')):
-    button('hit',pics.plus+word('hit'),'main',mine()?'':'disabled')+button('stand',pics.tick+word('stand'),'',mine()?'':'disabled')}</div>
-    <div class="bbLog">${word('zero')}</div>`;
- }
  function finalPanel(){
-   const solo21=k==='twenty'&&g.score.length===1;
-   const final=solo21?word('final')+' · '+g.score[0]+' / 15':g.winners.length>1?word('tie'):word('winner')+' · '+g.winners.map(player).join(' ');
-   return `<div class="bbEnd"><strong>${final}</strong>${k==='twenty'?`<p>${resultText()}</p>`:''}${ready}${act('return',Locale.t(link.solo?'back':link.host?'toRoom':'leave'),'textBtn')}</div>`;
+   const final=g.winners.length>1?word('tie'):word('winner')+' · '+g.winners.map(player).join(' ');
+   return '<div class="bbEnd"><strong>'+final+'</strong>'+ready+act('return',Locale.t(link.solo?'back':link.host?'toRoom':'leave'),'textBtn')+'</div>';
  }
  function render(){
-  const board=({harbor:cityBoard,star:starBoard,flight:flightBoard,twenty:cardTable})[k]();
-  const actions=g.winners?finalPanel():({harbor:cityActions,star:starActions,flight:flightActions,twenty:cardActions})[k]();
+  const board=starBoard(),actions=g.winners?finalPanel():starActions();
   const finished=!!g.winners;
   const current=finished?word('done'):g.phase==='reveal'?(g.me===0?word('deal'):word('host')):mine()?word('turn'):name(g.turn)+' · '+word('wait');
   const counter=(k==='twenty'?word('hand'):word('round'))+' '+g.round+({twenty:' / 5',harbor:' / 12',star:' / 100',flight:''})[k];
@@ -5493,9 +7330,9 @@ const suits=['♠','♥','♦','♣'];
   }
  }
  function mount(view,kind,session,panel,perform,action){
+   if(PlayScene.has(kind))return PlayScene.mount(view,kind,session,panel,perform,action);
    if(!v||v.table.epoch!==view.table.epoch||k!==kind||link!==session)expanded=false;
    const changed=link===session&&v&&v.table.epoch===view.table.epoch&&v.event.id!==view.event.id;
-   const before=g;
    jump=recommended=-1;v=view;g=view.table;k=kind;link=session;send=perform;ready=panel;act=action;
    render();
    if(!changed||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -5505,17 +7342,10 @@ const suits=['♠','♥','♦','♣'];
     const [x,y]=xy(g.path.at(-1)),unit=board.clientWidth/400;
     const keys=g.path.map(i=>xy(i)).map(([a,b])=>({transform:'translate('+((a-x)*unit)+'px,'+((b-y)*unit)+'px)'}));
     el.animate(keys,{duration:Math.min(580,120*keys.length),easing:'ease-out'});
-   }else if(k==='harbor'&&g.last>=0&&before.pos[g.last]!==g.pos[g.last]){
-    const el=document.querySelector('.bbPins [data-marker="'+g.last+'"]');
-    if(!el?.animate)return;
-    const cells=[...document.querySelectorAll('.bbPlot')],end=cells[g.pos[g.last]];
-    const path=Bay.range(g.die+1).map(step=>{
-      const a=cells[(g.from+step)%24];return {transform:'translate('+(a.offsetLeft-end.offsetLeft)+'px,'+(a.offsetTop-end.offsetTop)+'px)'}
-    });
-    el.animate(path,{duration:Math.min(510,path.length*90),easing:'ease-out'})
    }
  }
  function handle(cmd,b){
+   if(b.closest('.playSet'))return PlayScene.handle(cmd,b);
    if(cmd==='zoomStar'){expanded=!expanded;render();return}
    if(!mine())return;
    if(cmd==='spot'){
@@ -5528,8 +7358,6 @@ const suits=['♠','♥','♦','♣'];
     const m=Bay.starMoves(g.board,g.seats,g.me,g.previous)[0];
     if(m){jump=m.from;recommended=m.to;focusPos=m.to;render()}return
    }
-   if(cmd==='airChoice'){send('fly',{plane:+b.dataset.plane});return}
-   if(['roll','buy','build','decline','deal','hit','stand'].includes(cmd))send(cmd);
  }
  return {mount,handle}
 })();
@@ -5923,6 +7751,7 @@ function sfx(kind){
   g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.115,t+.009);g.gain.exponentialRampToValueAtTime(.001,t+duration);
   o.connect(g);g.connect(ctx.destination);o.start();o.stop(t+duration+.01);
 }
+document.addEventListener('port-effect',e=>{if(selected==='harbor')sfx(e.detail)});
 function toast(msg){
   clearTimeout(timer);$('#toast').innerHTML=msg;$('#toast').classList.add('show');
   timer=setTimeout(()=>$('#toast').classList.remove('show'),2200);
@@ -5931,13 +7760,14 @@ function modal(title,body){
   panel.innerHTML=round('dismiss','close',attr('close'))+`<h2 id="modalTitle">${title}</h2>`+body;
   if(!panel.open)panel.showModal();
 }
-function boardChoice(action){
- const kind=action==='howGame'?'howGame':action==='extraSolo'?'extraSolo':'extraHost';
- const title=kind==='howGame'?'how':kind==='extraSolo'?'practice':'multi';
- modal(t('selectRace'),`<p>${t(title)}</p>`+['star','flight'].map(id=>
-   `<button class="boardPick" type="button" data-act="${kind}" data-game="${id}" data-choice="yes"><span class="bbThumb" aria-hidden="true"></span><span><strong>${t(id)}</strong><em>${t(id+'Seats')}</em></span></button>`
- ).join(''));panel.scrollTop=0;
-}
+function flightSeats(){
+    const title=Locale.escape(Locale.string(Locale.code,'flight'));
+    const alt=Locale.escape(Locale.string(Locale.code,'practice'));
+    modal(title,'<div class="fz-seats">'+[2,3,4].map(n=>
+      '<button type="button" class="boardPick" data-game="flight" data-choice="yes" data-act="extraSolo" data-players="'+n+'" aria-label="'+alt+' · '+n+'">'+
+      '<span>'+Array.from({length:n},(_,i)=>'<i class="fz-chip" data-team="'+(n===2?i*2:i)+'"></i>').join('')+'</span>'+
+      '<b>'+n+'</b>'+icon('play')+'</button>').join('')+'</div>');
+  }
 function rules(){
   const instructions=[['tipOne','ruleOne'],['tipTwo','ruleTwo'],['tipThree','ruleThree']];
   if(selected!=='bomb'){
@@ -5979,9 +7809,25 @@ function changeLanguage(id){
   if(mode==='connect')return connection(!!roomFromURL());
   if(state){drawKey='';render(state,true)}
 }
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.repeat&&!panel.open&&document.body.dataset.scene){
+    e.preventDefault();PlayScene.menu(modal);
+  }
+});
 function bar(mode){
   document.body.dataset.mode=mode;document.body.dataset.game=selected;
   document.title=mode==='home'?Locale.label('page'):Locale.label(selected)+' · '+Locale.label('brand');
+  document.body.removeAttribute('data-scene');
+  if((mode==='game'||mode==='end')&&PlayScene.has(selected)){
+    document.body.dataset.scene=selected;
+    const menuButton=$('#home');
+    menuButton.setAttribute('aria-label',PlayScene.term(session?.solo?'pause':'menu'));
+    menuButton.innerHTML=PlayScene.symbol(session?.solo?'pause':'menu');
+    tools.innerHTML=round('sound',sound?'sound':'mute',attr(sound?'mute':'unmute'));
+    if(selected==='harbor')tools.querySelector('button').removeAttribute('title');
+    return;
+  }
+  PlayScene.release();
   $('#home').setAttribute('aria-label',Locale.label(mode==='game'?'exit':'hall'));
   $('#home').innerHTML=mode==='home'?logo()+t('brand'):icon('back')+t(mode==='game'?'exit':'hall');
   const phone=`<button class="small" data-act="phone" title="${attr('phone')}" aria-label="${attr('phone')}">${icon('qr')}<span>${t('phone')}</span></button>`;
@@ -6000,7 +7846,7 @@ function rememberGame(id){
  }catch{}
 }
 let focusGame=sourceOptions.get('r');
-if(focusGame==='flight')focusGame='star';
+
 function home(){
   selected='bomb';GameUI.clear();
   session?.stop();session=null;state=null;drawKey=eventKey='';clearTimeout(fx);
@@ -6035,7 +7881,7 @@ function connection(join){
   }
   app.innerHTML=`<section class="box waiting">${bomb()}<h2>${t(join?'joining':'opening')}</h2><p>${t(isLan?'sameWiFi':'pairing')}</p>${btn('home',t('cancel'),'alt')}</section>`;
 }
-function enter({invite,solo=false,kind=selected}={}){
+function enter({invite,solo=false,kind=selected,players=2}={}){
   selected=kind;GameUI.clear();
   if(Object.hasOwn(Bay.games,kind))window.scrollTo(0,0);
   if(!solo&&(isFile||(kind==='poker'&&!isLan))){
@@ -6047,7 +7893,7 @@ function enter({invite,solo=false,kind=selected}={}){
   if(panel.open)panel.close();
   session?.stop();state=null;pulseSeen=0;eventKey=drawKey=problem='';
   connection(!!invite);
-  session=Party.create({invite,solo,kind,update:render,error:msg=>{
+  session=Party.create({invite,solo,kind,players,update:render,error:msg=>{
     session=null;state=null;GameUI.clear();problem=msg;if(panel.open)panel.close();
     connection(!!invite);
   }});
@@ -6282,10 +8128,18 @@ document.addEventListener('click',ev=>{
   if(el.dataset.lang)return changeLanguage(el.dataset.lang);
   if(el.dataset.filter!==undefined){sfx('click');Gallery.filter(+el.dataset.filter);return}
   const act=el.dataset.act;
-  if(el.dataset.game==='star'&&!el.dataset.choice&&['extraSolo','extraHost','howGame'].includes(act)){
-    const largeGroup=document.querySelector('[data-filter="5"][aria-pressed="true"]');
-    if(!largeGroup||act==='howGame')return boardChoice(act)
+  if(el.dataset.game==='flight'&&act==='extraSolo'&&!el.dataset.choice)return flightSeats();
+  if(document.body.dataset.scene==='harbor'&&act==='leaveTable'&&session&&!session.solo&&state?.phase!=='end'){
+    return PlayScene.confirmLeave(modal);
   }
+  if(el.id==='home'&&document.body.dataset.scene)return PlayScene.menu(modal);
+  if(act==='leaveTable'){
+    panel.close();
+    return leave();
+  }
+  if(act==='nzGuide'&&document.body.dataset.scene==='harbor')return PlayScene.guide(modal);
+  if(act==='nzMenu'&&document.body.dataset.scene==='harbor')return PlayScene.menu(modal);
+  if(act==='scoresTable'&&document.body.dataset.scene)return PlayScene.menu(modal,true);
   if(el.id==='home')return leave();
   if(el.dataset.target!==undefined && state){
     session.act({op:'pass',to:Number(el.dataset.target),round:state.round,turn:state.event.id});return;
@@ -6299,7 +8153,7 @@ document.addEventListener('click',ev=>{
   if(act!=='guard')sfx('click');
   switch(act){
     case 'extraHost':enter({kind:el.dataset.game});break;
-    case 'extraSolo':enter({kind:el.dataset.game,solo:true});break;
+    case 'extraSolo':enter({kind:el.dataset.game,players:Number(el.dataset.players)||2,solo:true});break;
     case 'howGame':{const prev=selected;selected=el.dataset.game;rules();selected=prev;break}
     case 'guard': if(state){session.act({op:'guard',round:state.round});sfx('click')} break;
     case 'practice':enter({kind:panel.open?selected:'bomb',solo:true});break;
@@ -6334,7 +8188,7 @@ function openPractice(){
   const match=/^#practice=([a-z]+)$/.exec(location.hash);
   if(session||!match||!Object.hasOwn(Arcade.modes,match[1]))return false;
   history.replaceState(null,'',root);
-  enter({kind:match[1],solo:true});return true;
+  enter({kind:match[1],players:Number(sourceOptions.get('players'))||2,solo:true});return true;
 }
 function start(){
 const invite=roomFromURL();
@@ -6363,7 +8217,7 @@ else {
 <!--wj-cache--><script>(()=>{
   'use strict';
   if(!isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
-  const base=new URL('../',location.href),version='b223bfec46b32342eb64';
+  const base=new URL('../',location.href),version='40bfc6e8da27a9691916';
   const sw=navigator.serviceWorker;
   let touched=false,hiddenAt=0,pending=false,lastCheck=0;
   let waiting;
